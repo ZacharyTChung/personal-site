@@ -4,6 +4,9 @@ export const alt = "Zachary Chung, software engineer in LA";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Required by `output: "export"`: renders the PNG once at build time.
+export const dynamic = "force-static";
+
 const pine = (s: number, color: string) => (
   <svg width={s} height={s} viewBox="0 0 32 32" key={`${s}-${color}`}>
     <path

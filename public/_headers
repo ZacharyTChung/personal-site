@@ -1,0 +1,24 @@
+# Cloudflare Pages reads this file from the build output root and applies it at
+# the edge. It replaces the `headers()` block that used to live in
+# next.config.js, which does nothing once `output: "export"` is set.
+# Syntax: a path pattern, then each header indented beneath it.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Next fingerprints everything under /_next/static, so a given URL's contents
+# never change. Let browsers keep them for a year instead of revalidating.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=86400
+
+# Next emits the generated OG card as an extensionless file, so a static host
+# has no extension to infer the type from and would serve it as a download.
+# Without this, link previews on Slack/iMessage/LinkedIn show nothing.
+/opengraph-image
+  Content-Type: image/png

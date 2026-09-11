@@ -1,0 +1,10 @@
+# Cloudflare Pages project config.
+#
+# `pages_build_output_dir` is what `output: "export"` produces. With this file
+# committed, the dashboard picks up the output directory automatically and
+# `npx wrangler pages deploy` works with no flags.
+#
+# Build command to set in the Pages dashboard: npm run build
+
+name = "zachary-chung-personal-site"
+pages_build_output_dir = "out"

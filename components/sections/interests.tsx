@@ -19,7 +19,7 @@ const interests = [
     title: "travel",
     blurb: "I'll go pretty much anywhere new, usually for the food and the people.",
 
-    image: "/images/travel.PNG",
+    image: "/images/travel.jpg",
     rotClass: "rotate-2",
     tape: "--c-pop-sky",
   },

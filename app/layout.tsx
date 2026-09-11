@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito, Baloo_2, Caveat } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // friendly rounded body
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   title: "Zachary Chung, Software Engineer",
   description:
     "Software engineer in LA working across engineering and product. Projects, stack, and how to get in touch.",
-  metadataBase: new URL("https://zacharychung.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: "Zachary Chung",
     description:
@@ -42,7 +43,7 @@ const personJsonLd = {
   "@type": "Person",
   name: "Zachary Chung",
   jobTitle: "Software Engineer",
-  url: "https://zacharychung.vercel.app",
+  url: SITE_URL,
   email: "mailto:zacharytylerchung@gmail.com",
   telephone: "+1-626-491-8380",
   address: {
