@@ -1,26 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Nunito, Baloo_2, Caveat } from "next/font/google";
+import { Karla, Fraunces, Kalam } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// friendly rounded body
-const nunito = Nunito({
+// body: humanist grotesque, warm but plain enough for long resume copy
+const karla = Karla({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-// chunky rounded headings
-const baloo = Baloo_2({
+// display: old-style serif with soft, slightly wonky terminals — cut, not generated
+const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
+  axes: ["SOFT", "WONK", "opsz"],
 });
 
-// handwritten accents (eyebrows, doodle labels, captions)
-const caveat = Caveat({
+// handwriting: felt-tip, for margin notes and captions only
+const kalam = Kalam({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["300", "400", "700"],
   variable: "--font-hand",
   display: "swap",
 });
@@ -62,10 +63,8 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcf9f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#181a21" },
-  ],
+  // dark is the default, so that is the colour the browser chrome should take
+  themeColor: "#1a1714",
 };
 
 export default function RootLayout({
@@ -74,16 +73,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    // The inline script below sets class="dark" on <html> before React
+    // hydrates, so the server markup and the client DOM never match here. That
+    // is the whole point of doing it inline (it stops the light-mode flash), so
+    // tell React to stop reporting it as a mismatch.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if('scrollRestoration' in history){history.scrollRestoration='manual';}window.scrollTo(0,0);var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}}catch(e){}})();`,
+            __html: `(function(){try{if('scrollRestoration' in history){history.scrollRestoration='manual';}window.scrollTo(0,0);var t=localStorage.getItem('theme');if(t!=='light'){document.documentElement.classList.add('dark');}}catch(e){}})();`,
           }}
         />
       </head>
       <body
-        className={`${nunito.variable} ${baloo.variable} ${caveat.variable} font-sans`}
+        className={`${karla.variable} ${fraunces.variable} ${kalam.variable} font-sans`}
       >
         <script
           type="application/ld+json"

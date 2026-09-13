@@ -1,16 +1,13 @@
-import { Code2, Layers, Server, Sparkles } from "lucide-react";
 import { BackpackSVG } from "@/components/scene/scene-objects";
-import { SceneGlyph, SectionGlow, SectionEyebrow } from "@/components/ui/scene-accents";
+import { SectionHead } from "@/components/ui/scene-accents";
 
 const groups = [
   {
-    icon: Code2,
-    label: "Languages",
+    label: "languages",
     items: ["Python", "TypeScript", "JavaScript", "Swift", "C++", "Rust", "SQL"],
   },
   {
-    icon: Layers,
-    label: "Frameworks",
+    label: "frameworks",
     items: [
       "React Native",
       "Expo",
@@ -22,8 +19,7 @@ const groups = [
     ],
   },
   {
-    icon: Server,
-    label: "Infrastructure",
+    label: "infrastructure",
     items: [
       "PostgreSQL",
       "Firebase",
@@ -36,8 +32,7 @@ const groups = [
     ],
   },
   {
-    icon: Sparkles,
-    label: "Testing and AI",
+    label: "testing and AI",
     items: [
       "pytest",
       "XCTest",
@@ -49,56 +44,49 @@ const groups = [
   },
 ];
 
+/**
+ * What's in the pack. Written out as a list, the way you'd actually write a
+ * packing list — not four bordered cards of pill-shaped tags.
+ */
 export function Stack() {
   return (
     <section
       id="stack"
-      className="relative overflow-hidden px-6 py-10 text-foreground md:py-12"
+      className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
-      <SectionGlow accent="--c-pop-teal" />
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="flex items-center gap-4">
-            <SceneGlyph Object={BackpackSVG} accent="--c-pop-teal" />
-            <div>
-              <SectionEyebrow accent="--c-pop-teal">tools i use</SectionEyebrow>
-              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-5xl">
-                Stack
-              </h2>
-            </div>
-          </div>
-          <p className="max-w-md text-muted-foreground">
-            The languages and tools behind the projects on this site.
-          </p>
-        </div>
+      <div className="mx-auto max-w-3xl">
+        <SectionHead
+          object={BackpackSVG}
+          title="Stack"
+          accent="--c-pop-teal"
+        >
+          <p>What I build with, roughly in order of how often I reach for it.</p>
+        </SectionHead>
 
-        <div className="grid gap-5 md:grid-cols-2">
+        <dl className="mt-8">
           {groups.map((g) => (
             <div
               key={g.label}
-              className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/30"
+              className="border-b border-border/70 py-4 first:border-t sm:flex sm:gap-8"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-muted/40">
-                  <g.icon className="h-4 w-4 text-foreground/80" />
-                </div>
-                <h3 className="text-sm font-medium uppercase tracking-wider text-foreground">
-                  {g.label}
-                </h3>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2">
-                {g.items.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground/80"
-                  >
+              <dt className="shrink-0 font-hand text-lg leading-none text-[rgb(var(--c-pop-teal))] sm:w-40 sm:pt-1">
+                {g.label}
+              </dt>
+              <dd className="mt-1.5 text-[1.0625rem] leading-[1.7] text-foreground sm:mt-0">
+                {g.items.map((item, i) => (
+                  <span key={item}>
+                    {i > 0 && (
+                      <span aria-hidden="true" className="text-foreground/25">
+                        {" · "}
+                      </span>
+                    )}
                     {item}
                   </span>
                 ))}
-              </div>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   );

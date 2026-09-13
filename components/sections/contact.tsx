@@ -127,12 +127,12 @@ function SeatCard({ seat }: { seat: Seat }) {
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 text-left">
-        <span className="block text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-          {seat.label}
+        <span className="block font-hand text-base leading-none text-muted-foreground">
+          {seat.label.toLowerCase()}
         </span>
         <span
-          className={`block break-all font-medium text-foreground ${
-            seat.wide ? "text-sm md:text-xs" : "text-sm"
+          className={`mt-1 block break-all font-medium text-foreground ${
+            seat.wide ? "text-sm md:text-[13px]" : "text-sm"
           }`}
         >
           {seat.value}
@@ -141,7 +141,7 @@ function SeatCard({ seat }: { seat: Seat }) {
     </>
   );
 
-  const className = `flex w-full max-w-xs items-center gap-3 rounded-2xl border border-border bg-card/80 px-4 py-3 backdrop-blur transition md:absolute ${
+  const className = `flex w-full max-w-xs items-center gap-3 rounded-md px-3 py-2.5 text-left transition md:absolute ${
     seat.wide ? "md:w-[286px]" : "md:w-[226px]"
   } ${seat.pos}`;
 
@@ -151,7 +151,7 @@ function SeatCard({ seat }: { seat: Seat }) {
         href={seat.href}
         target={seat.href.startsWith("http") ? "_blank" : undefined}
         rel={seat.href.startsWith("http") ? "noreferrer" : undefined}
-        className={`${className} hover:-translate-y-0.5 hover:border-[rgb(var(--c-warm-1)/0.5)]`}
+        className={`${className} hover:-translate-y-0.5 hover:bg-[rgb(var(--c-warm-1)/0.09)]`}
       >
         {inner}
       </a>
@@ -164,16 +164,16 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative overflow-hidden px-6 pb-10 pt-10 text-foreground md:pt-12"
+      className="relative px-6 pb-10 pt-10 text-foreground md:px-10 md:pt-12"
     >
       <div className="relative mx-auto max-w-4xl text-center">
-        <p className="text-sm uppercase tracking-[0.3em] text-muted-foreground">
-          Contact
+        <p className="font-hand text-xl leading-none text-[rgb(var(--c-warm-1))]">
+          come sit down
         </p>
-        <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
+        <h2 className="mt-2.5 font-display text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.015em] md:text-[2.8rem]">
           Get in touch
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+        <p className="mx-auto mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-foreground/95">
           I&apos;m looking for software engineering and technical product
           roles. Email is the fastest way to reach me.
         </p>
@@ -202,10 +202,10 @@ export function Contact() {
         </div>
       </div>
 
-      <footer className="relative mt-10 border-t border-border pt-8 text-center text-xs text-muted-foreground">
+      <footer className="relative mt-10 border-t border-border/70 pt-7 text-center text-xs text-muted-foreground">
         <p>
-          Built with Next.js and Tailwind. © {new Date().getFullYear()} Zachary
-          Chung.
+          Built in Los Angeles with Next.js and Tailwind. ©{" "}
+          {new Date().getFullYear()} Zachary Chung.
         </p>
       </footer>
     </section>

@@ -29,13 +29,13 @@ export default function NotFound() {
       <p className="font-hand text-2xl text-[rgb(var(--c-warm-1))]">
         you wandered off the trail
       </p>
-      <h1 className="font-display text-6xl tracking-tight text-foreground">404</h1>
+      <h1 className="font-display text-6xl font-semibold tracking-[-0.02em] text-foreground">404</h1>
       <p className="max-w-sm text-muted-foreground">
         There is no page out here. Just trees.
       </p>
       <Link
         href="/"
-        className="rounded-full border-2 border-[rgb(var(--c-warm-1)/0.55)] bg-[rgb(var(--c-warm-1)/0.15)] px-5 py-2 font-hand text-lg leading-none text-[rgb(var(--c-warm-1))] transition-transform hover:-rotate-2 hover:scale-105"
+        className="rounded-full border border-[rgb(var(--c-warm-1)/0.5)] px-5 py-2 text-sm leading-none text-[rgb(var(--c-warm-1))] transition-colors hover:bg-[rgb(var(--c-warm-1)/0.12)]"
       >
         back to the clearing
       </Link>

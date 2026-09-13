@@ -16,7 +16,8 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "system-ui", "sans-serif"],
+        // the display face is a serif now, so the fallback has to be too
+        display: ["var(--font-display)", "Georgia", "ui-serif", "serif"],
         hand: ["var(--font-hand)", "ui-rounded", "cursive"],
         // legacy "hud" usages now render in the handwritten font
         hud: ["var(--font-hand)", "ui-rounded", "cursive"],

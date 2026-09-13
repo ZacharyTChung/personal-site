@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Star, Trophy } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Star } from "lucide-react";
 import type { Project } from "@/lib/github";
 import { LaptopLogSVG } from "@/components/scene/scene-objects";
-import { SceneGlyph, SectionEyebrow } from "@/components/ui/scene-accents";
+import { SectionHead } from "@/components/ui/scene-accents";
 
 const LANG_COLORS: Record<string, string> = {
   Python: "#3776ab",
@@ -18,33 +18,9 @@ const LANG_COLORS: Record<string, string> = {
   Rust: "#dea584",
 };
 
-function CoverTopo() {
-  return (
-    <svg
-      viewBox="0 0 200 120"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.18]"
-      aria-hidden="true"
-    >
-      {[0, 1, 2, 3, 4].map((i) => (
-        <ellipse
-          key={i}
-          cx="150"
-          cy="30"
-          rx={20 + i * 26}
-          ry={14 + i * 18}
-          fill="none"
-          stroke="#fff"
-          strokeWidth="0.8"
-        />
-      ))}
-    </svg>
-  );
-}
-
 export function ProjectsCarousel({ projects }: { projects: Project[] }) {
   const [index, setIndex] = useState(0);
-  const [visible, setVisible] = useState(3);
+  const [visible, setVisible] = useState(1);
 
   useEffect(() => {
     // the section always renders inside the ~3xl detail panel, so two
@@ -63,23 +39,20 @@ export function ProjectsCarousel({ projects }: { projects: Project[] }) {
   return (
     <section
       id="projects"
-      className="relative overflow-hidden px-6 py-10 text-foreground md:py-12"
+      className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
       <div className="mx-auto max-w-3xl">
-        <div className="flex items-center gap-4">
-          <SceneGlyph Object={LaptopLogSVG} accent="--c-pop-violet" />
-          <div>
-            <SectionEyebrow accent="--c-pop-violet">projects</SectionEyebrow>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-              Things I&apos;ve built lately
-            </h2>
-          </div>
-        </div>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Descriptions and stats sync from GitHub.
-        </p>
+        <SectionHead
+          object={LaptopLogSVG}
+          title="Things I've built"
+          accent="--c-pop-violet"
+        >
+          <p className="text-[0.95rem]">
+            Descriptions and stats sync from GitHub.
+          </p>
+        </SectionHead>
 
-        <div className="relative mt-6">
+        <div className="relative mt-8">
           <div className="overflow-hidden">
             <div
               className="flex transition-transform duration-500 ease-out"
@@ -93,30 +66,29 @@ export function ProjectsCarousel({ projects }: { projects: Project[] }) {
                   className="shrink-0 px-1.5 md:px-2"
                   style={{ width: `${100 / visible}%` }}
                 >
-                  <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/30">
-                    {/* generated, on-theme cover */}
+                  <article className="flex h-full flex-col overflow-hidden rounded-md border border-border bg-card">
+                    {/* a colour tab, the way a divider tab marks a section in
+                        a binder — not a generated gradient "cover" */}
                     <div
-                      className="relative h-44 w-full shrink-0 overflow-hidden"
+                      className="h-2 w-full shrink-0"
                       style={{ background: p.gradient }}
-                    >
-                      <CoverTopo />
-                      <span className="absolute left-4 top-2 font-display text-5xl font-bold tracking-tight text-white/15">
-                        {p.mark}
-                      </span>
-                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                      {p.role && (
-                        <span className="absolute right-3 top-3 rounded-full border border-white/20 bg-black/30 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white/90 backdrop-blur">
-                          {p.role}
-                        </span>
-                      )}
-                      <h3 className="absolute bottom-3 left-4 right-4 font-display text-xl font-semibold leading-snug text-white drop-shadow">
-                        {p.title}
-                      </h3>
-                    </div>
+                      aria-hidden="true"
+                    />
 
                     <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <h3 className="font-display text-[1.25rem] font-semibold leading-snug text-foreground">
+                          {p.title}
+                        </h3>
+                        {p.role && (
+                          <span className="whitespace-nowrap font-hand text-base leading-none text-[rgb(var(--c-warm-1))]">
+                            {p.role.toLowerCase()}
+                          </span>
+                        )}
+                      </div>
+
                       {/* live meta row */}
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
+                      <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
                         {p.language && (
                           <span className="inline-flex items-center gap-1.5">
                             <span
@@ -135,44 +107,40 @@ export function ProjectsCarousel({ projects }: { projects: Project[] }) {
                           </span>
                         )}
                         {p.date && <span>{p.date}</span>}
-                      </div>
+                      </p>
 
                       {p.award && (
-                        <div className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                          <Trophy className="h-3 w-3" />
+                        <p className="mt-3 border-l-2 border-[rgb(var(--c-warm-1)/0.6)] pl-3 font-hand text-base leading-snug text-[rgb(var(--c-warm-1))]">
                           {p.award}
-                        </div>
+                        </p>
                       )}
-                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+
+                      <p className="mt-3 text-[0.9375rem] leading-[1.7] text-foreground">
                         {p.description}
                       </p>
+
                       {p.highlights && (
                         <ul className="mt-3 space-y-2">
                           {p.highlights.map((h) => (
                             <li
                               key={h}
-                              className="flex gap-2 text-[13px] leading-relaxed text-muted-foreground"
+                              className="flex gap-2.5 text-[13px] leading-[1.65] text-muted-foreground"
                             >
                               <span
                                 aria-hidden="true"
-                                className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-foreground/40"
+                                className="mt-[0.75em] h-px w-2.5 shrink-0 bg-foreground/30"
                               />
-                              {h}
+                              <span className="min-w-0">{h}</span>
                             </li>
                           ))}
                         </ul>
                       )}
-                      <div className="mt-auto flex flex-wrap gap-2 pt-4">
-                        {p.tags.map((t) => (
-                          <span
-                            key={t}
-                            className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] text-muted-foreground"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="mt-4 flex items-center gap-4 border-t border-border pt-4 text-sm text-muted-foreground">
+
+                      <p className="mt-auto pt-4 text-[12px] leading-relaxed text-muted-foreground/80">
+                        {p.tags.join(" · ")}
+                      </p>
+
+                      <div className="mt-3 flex items-center gap-4 border-t border-border/70 pt-3 text-sm text-muted-foreground">
                         {p.href && (
                           <Link
                             href={p.href}
@@ -202,38 +170,44 @@ export function ProjectsCarousel({ projects }: { projects: Project[] }) {
             </div>
           </div>
 
+        </div>
+
+        {/* Controls sit under the cards. They used to float on top of them,
+            which was fine when each card had a tall image header and covers
+            body text now that it doesn't. */}
+        <div className="mt-5 flex items-center justify-center gap-4">
           <button
             type="button"
             aria-label="Previous projects"
             onClick={() => setIndex((i) => Math.max(0, i - 1))}
             disabled={!canPrev}
-            className="absolute left-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:border-foreground/40 hover:bg-background disabled:cursor-not-allowed disabled:opacity-30 md:left-3 md:h-11 md:w-11"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground transition hover:border-[rgb(var(--c-warm-1)/0.6)] disabled:cursor-not-allowed disabled:opacity-25"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4" />
           </button>
+
+          <div className="flex items-center gap-1.5">
+            {Array.from({ length: maxIndex + 1 }).map((_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === safeIndex
+                    ? "w-5 bg-foreground/60"
+                    : "w-1.5 bg-foreground/20"
+                }`}
+              />
+            ))}
+          </div>
+
           <button
             type="button"
             aria-label="Next projects"
             onClick={() => setIndex((i) => Math.min(maxIndex, i + 1))}
             disabled={!canNext}
-            className="absolute right-1 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground shadow-lg backdrop-blur transition hover:border-foreground/40 hover:bg-background disabled:cursor-not-allowed disabled:opacity-30 md:right-3 md:h-11 md:w-11"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground transition hover:border-[rgb(var(--c-warm-1)/0.6)] disabled:cursor-not-allowed disabled:opacity-25"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4" />
           </button>
-
-        </div>
-
-        <div className="mt-4 flex justify-center gap-1.5">
-          {Array.from({ length: maxIndex + 1 }).map((_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 rounded-full transition-all ${
-                i === safeIndex
-                  ? "w-6 bg-foreground/70"
-                  : "w-1.5 bg-foreground/25"
-              }`}
-            />
-          ))}
         </div>
       </div>
     </section>

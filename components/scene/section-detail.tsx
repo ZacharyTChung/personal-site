@@ -46,32 +46,36 @@ export function SectionDetail({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.12 }}
           onClick={onClose}
           aria-modal="true"
           role="dialog"
           aria-label={SECTION_LABELS[selected]}
         >
           {/* dimmed, blurred backdrop */}
-          <div className="fixed inset-0 -z-10 bg-[rgb(var(--c-bg-1)/0.55)] backdrop-blur-md" />
+          <div className="panel-backdrop fixed inset-0 -z-10" />
 
           <motion.div
             ref={panelRef}
             tabIndex={-1}
-            className="relative my-4 w-full max-w-3xl overflow-hidden rounded-[1.6rem] border border-border bg-background shadow-2xl outline-none"
-            initial={{ opacity: 0, y: 28, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 240, damping: 26 }}
+            className="section-sheet relative my-4 w-full max-w-3xl overflow-hidden outline-none"
+            /* The sheet never animates its own opacity. A half-transparent
+               panel with the scene showing through its text is unreadable, and
+               a spring is slow enough that you notice. The wrapper's short
+               fade covers the entry; this only moves. */
+            initial={{ y: 26, scale: 0.985 }}
+            animate={{ y: 0, scale: 1 }}
+            exit={{ y: 16, scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 260, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-[rgb(var(--c-bg-2)/0.9)] text-foreground shadow-sm backdrop-blur transition-transform hover:scale-105"
+              className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center text-foreground/40 transition-colors hover:text-foreground"
             >
-              <X className="h-5 w-5" />
+              <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
             {sections[selected]}
           </motion.div>

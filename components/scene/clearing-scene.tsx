@@ -6,7 +6,6 @@ import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { SceneLandscape } from "./scene-landscape";
 import { Hotspot } from "./hotspot";
 import { CampDog } from "./camp-dog";
-import { Sparkle, Squiggle, Burst } from "@/components/ui/doodles";
 import { HOTSPOTS, DEPTH } from "./scene-config";
 import type { SectionKey } from "./section-keys";
 
@@ -88,20 +87,21 @@ export function ClearingScene({
         />
 
         {/* headline */}
+        {/* a wash under the headline — at phone widths it sits straight over
+            the sun and the clouds */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-[46%] bg-gradient-to-b from-[rgb(var(--c-bg-1)/0.8)] via-[rgb(var(--c-bg-1)/0.34)] to-transparent md:h-[40%] md:from-[rgb(var(--c-bg-1)/0.45)] md:via-transparent"
+        />
+
         <div className="absolute inset-x-5 top-[8%] z-10 text-center md:inset-x-auto md:left-[7%] md:top-[14%] md:max-w-lg md:text-left">
-          <p className="flex items-center justify-center gap-1.5 font-hand text-2xl text-[rgb(var(--c-warm-3))] md:justify-start md:text-3xl">
-            <Sparkle className="h-4 w-4" /> hi, i&apos;m
-          </p>
-          <h1 className="relative mt-0 inline-block font-display text-5xl font-extrabold leading-[0.9] text-[#0f3b34] [text-shadow:2px_2px_0_rgba(255,255,255,0.5)] dark:text-[#f7eede] dark:[text-shadow:2px_2px_0_rgba(0,0,0,0.4)] md:text-7xl">
+          <h1 className="font-display text-[3rem] font-semibold leading-[0.94] tracking-[-0.03em] text-[#22372f] [text-shadow:0_1px_16px_rgb(255_255_255_/_0.45)] dark:text-[#f2e8d8] dark:[text-shadow:0_1px_16px_rgb(0_0_0_/_0.45)] md:text-[4.25rem]">
             Zachary
             <br />
             Chung
-            <Squiggle className="mt-1 h-3 w-44 text-[rgb(var(--c-pop-coral))] md:w-64" />
-            <Burst className="absolute -right-7 -top-3 h-8 w-8 text-[rgb(var(--c-pop-gold))]" />
           </h1>
-          <p className="mx-auto mt-5 max-w-xs font-medium text-[#1f4a42] dark:text-[#dccdb4] md:mx-0 md:max-w-md md:text-lg">
+          <p className="mx-auto mt-5 max-w-xs text-[1.0625rem] leading-relaxed text-[#2b4a40] dark:text-[#d8cab4] md:mx-0 md:max-w-md md:text-lg">
             Software engineer in LA, working across engineering and product.
-            Everything in the clearing is clickable.
           </p>
         </div>
 
@@ -134,45 +134,19 @@ export function ClearingScene({
             <CampDog reduced={reduced} />
           </div>
 
-          <span
-            className="pointer-events-none absolute z-20 -rotate-6 font-hand text-xl text-[rgb(var(--c-warm-3))]"
-            style={{ left: "64%", top: "83%" }}
-          >
-            woof!
-          </span>
         </motion.div>
 
         {/* onboarding hint */}
         <div
-          className={`pointer-events-none absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-border bg-card px-4 py-1.5 font-hand text-lg text-foreground/70 shadow-sm transition-opacity duration-500 ${
+          className={`pointer-events-none absolute bottom-7 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border bg-card/90 px-4 py-1.5 font-hand text-base text-foreground/70 backdrop-blur-sm transition-opacity duration-500 ${
             hintVisible ? "opacity-100" : "opacity-0"
           }`}
         >
-          {isTouch ? "Tap around to explore" : "Click around to explore"}
+          {isTouch ? "tap around to explore" : "click around to explore"}
         </div>
 
       </section>
 
-      {/* mobile legend — guarantees every section is reachable (also the
-          reduced-motion / no-JS fallback) */}
-      <nav
-        aria-label="Sections"
-        className="border-b border-border bg-background px-6 py-4 md:hidden"
-      >
-        <ul className="flex flex-wrap justify-center gap-2">
-          {HOTSPOTS.map((h) => (
-            <li key={h.id}>
-              <button
-                type="button"
-                onClick={() => onSelect?.(h.id as SectionKey)}
-                className="inline-block rounded-full border border-border bg-card px-3 py-1.5 text-sm text-foreground"
-              >
-                {h.label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </>
   );
 }

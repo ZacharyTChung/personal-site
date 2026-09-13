@@ -1,15 +1,16 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Instances,
   Instance,
   MeshReflectorMaterial,
   RoundedBox,
   Html,
+  useTexture,
 } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import type { MotionValue } from "framer-motion";
 import type { SectionKey } from "./section-keys";
@@ -18,6 +19,39 @@ const setCursor = (on: boolean) => {
   document.body.style.cursor = on ? "pointer" : "";
 };
 
+
+/* ---------- surfaces ----------
+   Every surface in here used to be a single flat colour, which is exactly what
+   makes a render read as generated: real ground, rock, bark and canvas are
+   noisy at every scale and a hex value is noisy at none. These are photographed
+   CC0 material sets (ambientCG) served from /public/textures: a colour map, a
+   normal map for relief, and a roughness map so light doesn't fall the same way
+   across the whole surface. */
+function useMaterialMaps(name: string, repeat: number) {
+  const loaded = useTexture({
+    map: `/textures/${name}_color.webp`,
+    normalMap: `/textures/${name}_normal.webp`,
+    roughnessMap: `/textures/${name}_roughness.webp`,
+  });
+  return useMemo(() => {
+    // useTexture caches by URL, so tile a clone rather than mutating the
+    // shared texture out from under anything else using the same map
+    const out = {
+      map: loaded.map.clone(),
+      normalMap: loaded.normalMap.clone(),
+      roughnessMap: loaded.roughnessMap.clone(),
+    };
+    out.map.colorSpace = THREE.SRGBColorSpace;
+    Object.values(out).forEach((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repeat, repeat);
+      t.anisotropy = 8;
+      t.needsUpdate = true;
+    });
+    return out;
+  }, [loaded, repeat]);
+}
+
 /* ---------- camera journey ----------
    The camera glides along these stops as the page scrolls: a wide
    establishing aerial, a slow descent into the clearing, a left-to-right
@@ -25,11 +59,11 @@ const setCursor = (on: boolean) => {
    wide dusk view. Scroll progress (0..1) drives the position along the path. */
 type Waypoint = { pos: [number, number, number]; look: [number, number, number] };
 const WAYPOINTS: Waypoint[] = [
-  { pos: [0, 16, 40], look: [0, 2.5, -6] }, // 0 establishing aerial
-  { pos: [-12, 3.4, 12], look: [-9, 1.1, 4.6] }, // 1 tent / about
-  { pos: [-6, 2.8, 10.6], look: [-5.4, 1, 3.9] }, // 2 pack + bike
-  { pos: [-1.7, 2.3, 8.6], look: [-1.7, 0.9, 3.1] }, // 3 campfire
-  { pos: [5, 2.8, 10.6], look: [5.4, 1, 3.9] }, // 4 lantern / ball / laptop
+  { pos: [0, 13.5, 33], look: [-1, 2.2, -2] }, // 0 establishing aerial
+  { pos: [-12.5, 3.3, 11.4], look: [-9.2, 1.1, 4.4] }, // 1 the tent, pitched back
+  { pos: [-5.6, 3.2, 14.2], look: [-5.4, 1.1, 6.2] }, // 2 pack and bike
+  { pos: [-1.4, 2.2, 8.4], look: [-1.2, 0.9, 3.3] }, // 3 the fire
+  { pos: [4.2, 2.8, 10.2], look: [3.4, 1.0, 3.8] }, // 4 lantern, signpost, ball
   { pos: [9.5, 4.2, 13], look: [3, 7, -22] }, // 5 gaze up the mountains
   { pos: [0, 14, 36], look: [0, 2, -8] }, // 6 pull back, wide
 ];
@@ -39,8 +73,8 @@ const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
 const smooth = (t: number) => t * t * (3 - 2 * t); // smoothstep
 
 function JourneyRig({ progress }: { progress?: MotionValue<number> }) {
-  const desired = useRef(new THREE.Vector3(0, 16, 40));
-  const lookAt = useRef(new THREE.Vector3(0, 2.5, -6));
+  const desired = useRef(new THREE.Vector3(0, 13.5, 33));
+  const lookAt = useRef(new THREE.Vector3(-1, 2.2, -2));
   const tmp = useRef(new THREE.Vector3());
   useFrame((state, delta) => {
     const p = progress ? clamp01(progress.get()) : 0;
@@ -80,7 +114,7 @@ function Hotspot3D({
   position,
   rotation = 0,
   scale = 1,
-  tagHeight = 2.9,
+  tagHeight = 2,
   hit = [2.2, 2.4, 1.8],
   onSelect,
   children,
@@ -100,10 +134,6 @@ function Hotspot3D({
   const ringRef = useRef<THREE.Mesh>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
-  const world = useMemo(
-    () => new THREE.Vector3(position[0], tagHeight, position[2]),
-    [position, tagHeight],
-  );
   const phase = useMemo(() => Math.abs(position[0]) * 1.7, [position]);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -115,20 +145,22 @@ function Hotspot3D({
       const ty = (hovered ? 0.3 : 0) + Math.sin(t * 1.4 + phase) * 0.05;
       ref.current.position.y += (ty - ref.current.position.y) * 0.18;
     }
-    // pulsing ground ring marks every object as an interactive hotspot
+    // a warm ring that only appears under the cursor. A ring that pulses on
+    // every object all the time reads as a video-game quest marker; the
+    // objects sell themselves as clickable by lifting on hover.
     if (ringRef.current) {
-      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + phase);
-      const s = 1 + pulse * 0.12;
-      ringRef.current.scale.set(s, s, s);
-      (ringRef.current.material as THREE.MeshBasicMaterial).opacity =
-        (hovered ? 0.85 : 0.32) + pulse * 0.16;
+      const m = ringRef.current.material as THREE.MeshBasicMaterial;
+      m.opacity += ((hovered ? 0.5 : 0) - m.opacity) * 0.18;
+      ringRef.current.visible = m.opacity > 0.01;
     }
-    // labels fade in as the camera travels close, then full on hover
+    // The label belongs to the thing you're pointing at, nothing else. It used
+    // to fade in by camera distance, which meant six or seven name tags
+    // floating over the clearing at once, stacked against the nav bar. The
+    // cursor change, the lift, and the ring already say "this is clickable".
     if (labelRef.current) {
-      const d = state.camera.position.distanceTo(world);
-      let o = (30 - d) / (30 - 13);
-      o = o < 0 ? 0 : o > 1 ? 1 : o;
-      labelRef.current.style.opacity = String(hovered ? 1 : o);
+      const cur = Number(labelRef.current.style.opacity) || 0;
+      const next = cur + ((hovered ? 1 : 0) - cur) * 0.22;
+      labelRef.current.style.opacity = String(next);
     }
   });
   return (
@@ -158,13 +190,30 @@ function Hotspot3D({
         {children}
       </group>
 
-      {/* glowing ground ring — a clear "you can click me" marker */}
-      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-        <ringGeometry args={[0.95, 1.18, 40]} />
+      {/* a soft patch of shade under the object, so it sits on the ground
+          instead of floating above it */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <circleGeometry args={[1.05, 28]} />
         <meshBasicMaterial
-          color="#ffb84a"
+          color="#1d2a20"
           transparent
-          opacity={0.32}
+          opacity={0.13}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* hover ring, faded in per-frame */}
+      <mesh
+        ref={ringRef}
+        visible={false}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.05, 0]}
+      >
+        <ringGeometry args={[1.02, 1.14, 40]} />
+        <meshBasicMaterial
+          color="#c77230"
+          transparent
+          opacity={0}
           side={THREE.DoubleSide}
           depthWrite={false}
           toneMapped={false}
@@ -179,17 +228,16 @@ function Hotspot3D({
           className="flex -translate-y-1/2 flex-col items-center"
         >
           <span
-            className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1 font-hand text-lg leading-none shadow-lg ring-1 transition-colors ${
+            className={`whitespace-nowrap rounded-[3px] px-2.5 py-1 font-hand text-base leading-none shadow-md ring-1 transition-colors ${
               hovered
                 ? "bg-[rgb(var(--c-warm-1))] text-white ring-[rgb(var(--c-warm-1))]"
-                : "bg-[rgb(var(--c-bg-2)/0.96)] text-foreground ring-[rgb(var(--c-fg)/0.12)]"
+                : "bg-[rgb(var(--c-bg-2)/0.95)] text-foreground/85 ring-[rgb(var(--c-fg)/0.1)]"
             }`}
           >
             {label}
-            <span aria-hidden>→</span>
           </span>
           <span
-            className={`-mt-px h-2 w-2 rotate-45 ring-1 ${
+            className={`-mt-[3px] h-1.5 w-1.5 rotate-45 ring-1 ${
               hovered
                 ? "bg-[rgb(var(--c-warm-1))] ring-[rgb(var(--c-warm-1))]"
                 : "bg-[rgb(var(--c-bg-2)/0.96)] ring-[rgb(var(--c-fg)/0.12)]"
@@ -240,6 +288,9 @@ function Bar({
 
 /* ---------- objects (one per section) ---------- */
 function Tent() {
+  // canvas weave, so the tent reads as fabric stretched over poles rather than
+  // an orange triangle
+  const canvas = useMaterialMaps("fabric064", 3);
   // wide, low ridge tent so the silhouette reads clearly
   const shape = useMemo(() => {
     const s = new THREE.Shape();
@@ -262,7 +313,14 @@ function Tent() {
       {/* fabric body (extruded triangle, end caps closed) */}
       <mesh castShadow position={[0, 0, -1.6]}>
         <extrudeGeometry args={[shape, { depth: 3.2, bevelEnabled: false }]} />
-        <meshStandardMaterial color="#e08a4f" flatShading />
+        <meshStandardMaterial
+          normalMap={canvas.normalMap}
+          roughnessMap={canvas.roughnessMap}
+          color="#d8834a"
+          roughness={1}
+          metalness={0}
+          normalScale={new THREE.Vector2(1.1, 1.1)}
+        />
       </mesh>
       {/* dark doorway on the front */}
       <mesh position={[0, 0.01, 1.61]}>
@@ -272,11 +330,11 @@ function Tent() {
       {/* two open flaps peeled back from the door */}
       <mesh position={[-0.34, 0.55, 1.63]} rotation={[0, 0, 0.32]}>
         <planeGeometry args={[0.42, 1.1]} />
-        <meshStandardMaterial color="#c2703a" side={THREE.DoubleSide} />
+        <meshStandardMaterial normalMap={canvas.normalMap} color="#bb6c39" side={THREE.DoubleSide} roughness={1} metalness={0} />
       </mesh>
       <mesh position={[0.34, 0.55, 1.63]} rotation={[0, 0, -0.32]}>
         <planeGeometry args={[0.42, 1.1]} />
-        <meshStandardMaterial color="#c2703a" side={THREE.DoubleSide} />
+        <meshStandardMaterial normalMap={canvas.normalMap} color="#bb6c39" side={THREE.DoubleSide} roughness={1} metalness={0} />
       </mesh>
       {/* ridge pole poking out each end */}
       <mesh position={[0, 1.45, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -732,6 +790,9 @@ function Mountain({
   night,
   seed = 0,
   treeCount = 12,
+  kind = "spire",
+  stretch = [1, 1],
+  rotY = 0,
 }: {
   position: [number, number, number];
   height: number;
@@ -740,18 +801,35 @@ function Mountain({
   night: boolean;
   seed?: number;
   treeCount?: number;
+  kind?: PeakKind;
+  /** x and z scale, for drawing a ridge out along one axis */
+  stretch?: [number, number];
+  rotY?: number;
 }) {
   // faceted peak with ridge lines running down the slopes and snow blended in
   // along the silhouette — and it recedes into the sky at night.
   // All displacement is a function of the vertex's original position, so the
   // cone's duplicated seam vertices move together and the surface never tears.
   const geo = useMemo(() => {
-    const g = new THREE.ConeGeometry(radius, height, 10, 6);
+    // how blunt the summit is, and how much the flanks are allowed to wander
+    const profile = {
+      spire: { top: 0, seg: 10, ridgeAmp: 0.13, snowAt: 0.62 },
+      massif: { top: 0.2, seg: 13, ridgeAmp: 0.17, snowAt: 0.68 },
+      ridge: { top: 0.1, seg: 11, ridgeAmp: 0.2, snowAt: 0.72 },
+      dome: { top: 0.42, seg: 14, ridgeAmp: 0.1, snowAt: 1.4 },
+    }[kind];
+    const g = new THREE.CylinderGeometry(
+      radius * profile.top,
+      radius,
+      height,
+      profile.seg,
+      6,
+    );
     const pos = g.attributes.position as THREE.BufferAttribute;
     const v = new THREE.Vector3();
     const colors: number[] = [];
     const rock = new THREE.Color(color);
-    const snow = new THREE.Color(night ? "#525e80" : "#eef4fa");
+    const snow = new THREE.Color(night ? "#6b7393" : "#fbfdff");
     const tint = new THREE.Color();
     const phase = seed * 2.399;
     const hash = (a: number, b: number, c: number) => {
@@ -769,7 +847,7 @@ function Mountain({
         Math.sin(theta * 7 + phase * 2.1) * 0.3 +
         Math.sin(theta * 11 + phase * 4.7) * 0.2;
       const crumple = hash(v.x, v.y, v.z) - 0.5;
-      const rs = 1 + ridge * 0.13 + crumple * 0.1;
+      const rs = 1 + ridge * profile.ridgeAmp + crumple * 0.1;
       v.x *= rs;
       v.z *= rs;
       // uneven ring heights, but keep the base on the ground and the tip sharp
@@ -778,8 +856,9 @@ function Mountain({
       }
       pos.setXYZ(i, v.x, v.y, v.z);
       // soft snow band that dips and rises with the ridges
-      const snowLine = 0.62 + ridge * 0.05 + crumple * 0.06;
-      const t = Math.min(1, Math.max(0, (yn - snowLine) / 0.1));
+      // a dome is an old, low, tree-covered hill: no snow on it at all
+      const snowLine = profile.snowAt + ridge * 0.05 + crumple * 0.06;
+      const t = Math.min(1, Math.max(0, (yn - snowLine) / 0.055));
       // slightly darker feet fading lighter toward the summit adds depth
       tint.copy(rock).multiplyScalar(0.86 + yn * 0.24).lerp(snow, t);
       colors.push(tint.r, tint.g, tint.b);
@@ -787,7 +866,7 @@ function Mountain({
     g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     g.computeVertexNormals();
     return g;
-  }, [height, radius, color, night, seed]);
+  }, [height, radius, color, night, seed, kind]);
 
   // a light scatter of trees on the lower slopes
   const trees = useMemo(() => {
@@ -801,10 +880,23 @@ function Mountain({
     return out;
   }, [height, radius, treeCount]);
 
+  // Rock relief without the rock colour, so the snow line and the distance
+  // tint survive. How much relief depends on how far back the peak sits: at
+  // 90 units a full-strength normal map is just noise.
+  const detail = kind === "dome" ? 0.18 : Math.max(0.16, 0.5 - height / 110);
+  const rock = useMaterialMaps("rock030", Math.max(2, Math.round(radius / 7)));
+
   return (
-    <group position={position}>
+    <group position={position} rotation={[0, rotY, 0]} scale={[stretch[0], 1, stretch[1]]}>
       <mesh geometry={geo} position={[0, height / 2, 0]} castShadow receiveShadow>
-        <meshStandardMaterial vertexColors flatShading roughness={1} />
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={1}
+          normalMap={rock.normalMap}
+          normalScale={new THREE.Vector2(detail, detail)}
+          metalness={0}
+        />
       </mesh>
       {trees.map((t, i) => (
         <mesh key={i} position={[t.x, t.y + 0.6 * t.s, t.z]} scale={t.s} castShadow>
@@ -819,9 +911,50 @@ function Mountain({
 const TREE_GREENS_DAY = ["#2f6a4a", "#3a7a52", "#28603f", "#437f4e"];
 const TREE_GREENS_NIGHT = ["#1d3a2a", "#234531", "#183322", "#2a4a33"];
 
+/**
+ * One skirt of conifer branches.
+ *
+ * A plain cone is the wrong shape for a pine: real branch tiers are ragged
+ * around the edge and droop at the tips, and they are much darker underneath
+ * than on top. This takes an open cone and pushes the vertices around by angle
+ * to get the ragged silhouette, drops the outer ring to get the droop, and
+ * writes a vertex tint so the underside falls into shadow. The tint is centred
+ * near 1.0 so it multiplies cleanly with the per-tree green.
+ */
+function branchTier(radius: number, height: number, seed: number) {
+  const g = new THREE.ConeGeometry(radius, height, 13, 3, true);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  const colors: number[] = [];
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const r = Math.hypot(v.x, v.z);
+    const yn = (v.y + height / 2) / height; // 0 at the skirt, 1 at the tip
+    if (r > 1e-4) {
+      const theta = Math.atan2(v.z, v.x);
+      // two frequencies of raggedness so the branch tips don't march evenly
+      const jag =
+        1 +
+        Math.sin(theta * 13 + seed) * 0.15 +
+        Math.sin(theta * 5 - seed * 1.7) * 0.09;
+      v.x *= jag;
+      v.z *= jag;
+      // branches hang, and hang more the further out along the skirt they are
+      v.y -= (1 - yn) * height * 0.22 * (0.65 + 0.35 * Math.sin(theta * 7 + seed));
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    // dark underneath, catching light at the top
+    const shade = 0.62 + yn * 0.5;
+    colors.push(shade, shade * 1.02, shade * 0.96);
+  }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 function Forest({ night }: { night: boolean }) {
   const trees = useMemo(() => {
-    const out: { p: [number, number, number]; s: number; c: number }[] = [];
+    const out: { p: [number, number, number]; s: number; c: number; r: number }[] = [];
     let guard = 0;
     while (out.length < 240 && guard < 3200) {
       guard++;
@@ -835,35 +968,58 @@ function Forest({ night }: { night: boolean }) {
         p: [x, 0, z],
         s: 0.7 + Math.random() * 1.2,
         c: Math.floor(Math.random() * 4),
+        r: Math.random() * Math.PI * 2,
       });
     }
     return out;
   }, []);
   const greens = night ? TREE_GREENS_NIGHT : TREE_GREENS_DAY;
-  // three stacked foliage tiers per pine, with the green varying per tree
-  const tiers: Array<{ r: number; h: number; y: number }> = [
-    { r: 0.8, h: 1.5, y: 1.05 },
-    { r: 0.58, h: 1.2, y: 1.9 },
-    { r: 0.36, h: 0.95, y: 2.65 },
-  ];
+  const bark = useMaterialMaps("bark012", 1);
+
+  // five tiers instead of three, each with its own raggedness, so the
+  // silhouette reads as a pine rather than a stack of party hats
+  const tiers = useMemo(
+    () =>
+      [
+        { r: 0.92, h: 1.5, y: 0.92, seed: 0.4 },
+        { r: 0.76, h: 1.35, y: 1.5, seed: 1.9 },
+        { r: 0.6, h: 1.2, y: 2.05, seed: 3.3 },
+        { r: 0.43, h: 1.05, y: 2.58, seed: 4.8 },
+        { r: 0.26, h: 0.9, y: 3.06, seed: 6.1 },
+      ].map((t) => ({ ...t, geo: branchTier(t.r, t.h, t.seed) })),
+    [],
+  );
+
   return (
     <group>
       <Instances limit={trees.length} castShadow>
-        <cylinderGeometry args={[0.12, 0.16, 0.7, 6]} />
-        <meshStandardMaterial color="#5a3d28" flatShading />
+        <cylinderGeometry args={[0.09, 0.2, 1.1, 7]} />
+        <meshStandardMaterial
+          map={bark.map}
+          normalMap={bark.normalMap}
+          color={night ? "#9c806a" : "#d6b493"}
+          roughness={1}
+          metalness={0}
+        />
         {trees.map((t, i) => (
-          <Instance key={i} position={[t.p[0], 0.35 * t.s, t.p[2]]} scale={t.s} />
+          <Instance
+            key={i}
+            position={[t.p[0], 0.55 * t.s, t.p[2]]}
+            rotation={[0, t.r, 0]}
+            scale={t.s}
+          />
         ))}
       </Instances>
       {tiers.map((tier, ti) => (
-        <Instances key={ti} limit={trees.length} castShadow>
-          <coneGeometry args={[tier.r, tier.h, 7]} />
-          <meshStandardMaterial color="#ffffff" flatShading />
+        <Instances key={ti} limit={trees.length} geometry={tier.geo} castShadow>
+          <meshStandardMaterial vertexColors color="#ffffff" roughness={1} metalness={0} />
           {trees.map((t, i) => (
             <Instance
               key={i}
               color={greens[t.c]}
               position={[t.p[0], tier.y * t.s, t.p[2]]}
+              // turning each tree a different way hides the repetition
+              rotation={[0, t.r + ti * 0.7, 0]}
               scale={t.s}
             />
           ))}
@@ -1148,7 +1304,49 @@ function LakeLife({ night }: { night: boolean }) {
   );
 }
 
+
+/* A tiling ripple normal map, summed from a few sine waves rather than
+   downloaded. Flat water is the single most synthetic-looking surface in a
+   render: a real lake never shades evenly anywhere. */
+function useWaterNormal() {
+  return useMemo(() => {
+    const N = 256;
+    const data = new Uint8Array(N * N * 4);
+    const height = (x: number, y: number) => {
+      const u = (x / N) * Math.PI * 2;
+      const v = (y / N) * Math.PI * 2;
+      return (
+        Math.sin(u * 3 + Math.sin(v * 2) * 0.8) * 0.5 +
+        Math.sin(v * 5 - u * 1.5) * 0.3 +
+        Math.sin((u + v) * 9) * 0.16
+      );
+    };
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        // central difference on the height field gives the surface gradient,
+        // wrapped so the tile joins itself seamlessly
+        const dx = height((x + 1) % N, y) - height((x + N - 1) % N, y);
+        const dy = height(x, (y + 1) % N) - height(x, (y + N - 1) % N);
+        const nx = -dx * 1.6;
+        const ny = -dy * 1.6;
+        const len = Math.hypot(nx, ny, 1);
+        const i = (y * N + x) * 4;
+        data[i] = ((nx / len) * 0.5 + 0.5) * 255;
+        data[i + 1] = ((ny / len) * 0.5 + 0.5) * 255;
+        data[i + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+        data[i + 3] = 255;
+      }
+    }
+    const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(5, 3);
+    t.needsUpdate = true;
+    return t;
+  }, []);
+}
+
 function Lake({ night }: { night: boolean }) {
+  const ripple = useWaterNormal();
   // an organic, wobbly shoreline instead of a rectangle
   const shape = useMemo(() => {
     const N = 16;
@@ -1187,16 +1385,18 @@ function Lake({ night }: { night: boolean }) {
         <shapeGeometry args={[shape]} />
         <MeshReflectorMaterial
           resolution={512}
-          mirror={0.55}
-          mixBlur={8}
-          mixStrength={1.1}
+          mirror={0.5}
+          mixBlur={9}
+          mixStrength={1}
           blur={[300, 90]}
           roughness={1}
           depthScale={1}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.2}
-          color={night ? "#16454c" : "#3fb8b0"}
-          metalness={0.2}
+          color={night ? "#1b454a" : "#4aa8a2"}
+          metalness={0.15}
+          normalMap={ripple}
+          normalScale={new THREE.Vector2(0.35, 0.35)}
         />
       </mesh>
     </group>
@@ -1233,7 +1433,7 @@ function GroundDetail({ night }: { night: boolean }) {
       const x = (Math.random() - 0.5) * 64;
       const z = -22 + Math.random() * 44;
       if (x > -17 && x < 17 && z > -18 && z < 4) continue; // off the lake
-      if (z > 1.5 && z < 7.5 && Math.abs(x) < 14) continue; // off the object row
+      if (z > 1.4 && z < 7.8 && Math.abs(x) < 14) continue; // off the camp
       centers.push([x, z, Math.floor(Math.random() * 4)]);
     }
     centers.forEach(([cx, cz, patchColor]) => {
@@ -1244,7 +1444,7 @@ function GroundDetail({ night }: { night: boolean }) {
         const x = cx + Math.cos(a) * r;
         const z = cz + Math.sin(a) * r * 0.75;
         if (x > -14 && x < 14 && z > -16 && z < 2) continue;
-        if (z > 2.6 && z < 6.4 && Math.abs(x) < 12) continue;
+        if (z > 1.6 && z < 7.4 && Math.abs(x) < 13) continue;
         out.push({
           p: [x, 0, z],
           c: Math.random() < 0.75 ? patchColor : Math.floor(Math.random() * 4),
@@ -1311,28 +1511,82 @@ function GroundDetail({ night }: { night: boolean }) {
 /* layered rows of sharp cone peaks spanning the full width. The far row is
    tall and densely overlapping so it reads as a solid backdrop (no sky-holes),
    while the nearer rows give crisp foreground peaks. */
+/**
+ * The skyline.
+ *
+ * This used to be three rows of the same sharp cone, which is the shape a
+ * generator reaches for and nothing a real range does. Each peak now has a
+ * kind. Spires are the sharp ones. Massifs are broad and blunt-topped, the way
+ * a big weathered mountain actually ends. Ridges are stretched along one axis
+ * and turned, so they read as a wall of rock seen side-on rather than a point.
+ * Domes are old, rounded and low. A fourth row of forested foothills sits in
+ * front of all of it and closes the gap between the treeline and the range.
+ */
+type PeakKind = "spire" | "massif" | "ridge" | "dome";
+
 const MOUNTAIN_PEAKS = (() => {
   const rnd = (i: number, s: number) => {
     const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
     return v - Math.floor(v);
   };
-  const out: { x: number; z: number; h: number; r: number; t: number; row: number }[] = [];
-  const rows = [
-    { z: -52, n: 9, span: 170, hmin: 30, hmax: 42, rmin: 18, rmax: 22, t: 0 },
-    { z: -39, n: 8, span: 150, hmin: 22, hmax: 31, rmin: 13, rmax: 16, t: 0 },
-    { z: -26, n: 8, span: 132, hmin: 15, hmax: 23, rmin: 11, rmax: 14, t: 5 },
+  const out: {
+    x: number;
+    z: number;
+    h: number;
+    r: number;
+    t: number;
+    row: number;
+    kind: PeakKind;
+    stretch: [number, number];
+    rotY: number;
+  }[] = [];
+  const rows: {
+    z: number;
+    n: number;
+    span: number;
+    hmin: number;
+    hmax: number;
+    rmin: number;
+    rmax: number;
+    t: number;
+    kinds: PeakKind[];
+  }[] = [
+    // the far range: big, blunt, mostly massif
+    { z: -86, n: 8, span: 250, hmin: 30, hmax: 44, rmin: 22, rmax: 30, t: 0,
+      kinds: ["massif", "spire", "massif", "ridge", "spire", "massif", "ridge", "spire", "massif"] },
+    // mid range: the sharp ones, with a ridge or two turned across
+    { z: -66, n: 7, span: 210, hmin: 20, hmax: 30, rmin: 16, rmax: 22, t: 0,
+      kinds: ["spire", "ridge", "spire", "massif", "spire", "spire", "ridge", "spire"] },
+    // near range: lower and more varied, catching a little forest
+    { z: -48, n: 7, span: 175, hmin: 12, hmax: 20, rmin: 12, rmax: 17, t: 6,
+      kinds: ["spire", "dome", "ridge", "spire", "massif", "dome", "spire", "ridge"] },
+    // forested foothills between the treeline and the range
+    { z: -33, n: 7, span: 165, hmin: 4, hmax: 7.5, rmin: 11, rmax: 17, t: 20,
+      kinds: ["dome", "dome", "dome", "dome", "dome", "dome", "dome"] },
   ];
   rows.forEach((R, ri) => {
     for (let i = 0; i < R.n; i++) {
       const tt = i / (R.n - 1);
-      const x = -R.span / 2 + R.span * tt + (rnd(i, ri) - 0.5) * (R.span / R.n) * 0.5;
+      const x = -R.span / 2 + R.span * tt + (rnd(i, ri) - 0.5) * (R.span / R.n) * 0.6;
+      const kind = R.kinds[i % R.kinds.length];
+      // ridges are drawn out along one axis and squashed on the other, then
+      // turned, so no two present the same face to the camera
+      const stretch: [number, number] =
+        kind === "ridge"
+          ? [1.5 + rnd(i, ri + 21) * 0.8, 0.5 + rnd(i, ri + 23) * 0.2]
+          : kind === "massif"
+            ? [1.1 + rnd(i, ri + 25) * 0.3, 0.9 + rnd(i, ri + 27) * 0.25]
+            : [1, 1];
       out.push({
         x,
-        z: R.z + (rnd(i, ri + 9) - 0.5) * 4,
+        z: R.z + (rnd(i, ri + 9) - 0.5) * 5,
         h: R.hmin + rnd(i, ri + 3) * (R.hmax - R.hmin),
         r: R.rmin + rnd(i, ri + 5) * (R.rmax - R.rmin),
         t: R.t,
         row: ri,
+        kind,
+        stretch,
+        rotY: rnd(i, ri + 31) * Math.PI,
       });
     }
   });
@@ -1340,8 +1594,8 @@ const MOUNTAIN_PEAKS = (() => {
 })();
 
 // per-row peak colours: far rows hazier/lighter, near row a touch deeper
-const PEAK_DAY = ["#9aa8c2", "#8a9ab4", "#7c8da8"];
-const PEAK_NIGHT = ["#2e3c66", "#28345a", "#222e4e"];
+const PEAK_DAY = ["#aebccb", "#8e9bad", "#6d798c", "#4c6a50"];
+const PEAK_NIGHT = ["#3b3648", "#2e2939", "#231f2c", "#1b2a1b"];
 
 /* gradient sky dome: the horizon stays on the fog colour so distant peaks
    fade into it seamlessly, and the zenith deepens for a taller-feeling sky */
@@ -1350,8 +1604,8 @@ function SkyDome({ night }: { night: boolean }) {
     const R = 240;
     const g = new THREE.SphereGeometry(R, 24, 12);
     const pos = g.attributes.position as THREE.BufferAttribute;
-    const horizon = new THREE.Color(night ? "#1a2347" : "#bfe6f3");
-    const zenith = new THREE.Color(night ? "#0e142e" : "#7cc4e8");
+    const horizon = new THREE.Color(night ? "#241d22" : "#bfe6f3");
+    const zenith = new THREE.Color(night ? "#14101a" : "#7cc4e8");
     const c = new THREE.Color();
     const colors: number[] = [];
     for (let i = 0; i < pos.count; i++) {
@@ -1374,38 +1628,121 @@ function SkyDome({ night }: { night: boolean }) {
   );
 }
 
-/* ground tinted into soft green biomes (forest floor, meadow, mossy ground)
-   so the landscape reads as varied regions rather than one flat oasis lawn */
+/* The ground. The biome regions survive as vertex *tints* centred on 1.0
+   rather than as flat colours, so the grass photograph carries the actual
+   colour and the tints only push each region warmer, cooler or darker. */
 function BiomeGround({ night }: { night: boolean }) {
+  const maps = useMaterialMaps("grass004", 56);
   const geo = useMemo(() => {
     const N = 96;
     const g = new THREE.PlaneGeometry(220, 220, N, N);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const colors: number[] = [];
-    const lush = new THREE.Color(night ? "#2a3d22" : "#6fa86a");
-    const forest = new THREE.Color(night ? "#22341d" : "#5c9356");
-    const meadow = new THREE.Color(night ? "#33442a" : "#82b46a");
-    const moss = new THREE.Color(night ? "#2a3326" : "#7f9070");
+    // tints, not colours: 1,1,1 would leave the photograph untouched
+    const lush: [number, number, number] = [1.02, 1.06, 0.92];
+    const forest: [number, number, number] = [0.82, 0.9, 0.78];
+    const meadow: [number, number, number] = [1.12, 1.05, 0.84];
+    const moss: [number, number, number] = [0.9, 0.92, 0.86];
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
       const z = pos.getZ(i);
       let base = lush;
       if (z < -24) base = moss; // mossy ground right at the mountain feet
       else if (x < -26) base = forest; // forest floor on the left
-      else if (Math.abs(x) < 26) base = meadow; // meadow across the clearing + foreground
-      const hsh = Math.sin(x * 0.9 + z * 0.7) * 0.5 + 0.5;
-      const m = 0.92 + hsh * 0.14;
-      colors.push(base.r * m, base.g * m, base.b * m);
+      else if (Math.abs(x) < 26) base = meadow; // meadow across the clearing
+      // a slow drift so the regions bleed into each other instead of banding
+      const drift =
+        0.94 +
+        (Math.sin(x * 0.06 + z * 0.04) * 0.5 + 0.5) * 0.1 +
+        (Math.sin(x * 0.31 - z * 0.23) * 0.5 + 0.5) * 0.04;
+      colors.push(base[0] * drift, base[1] * drift, base[2] * drift);
     }
     g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     return g;
-  }, [night]);
+  }, []);
   return (
     <mesh geometry={geo} receiveShadow>
-      <meshStandardMaterial vertexColors roughness={1} />
+      <meshStandardMaterial
+        map={maps.map}
+        normalMap={maps.normalMap}
+        vertexColors
+        color={night ? "#6f7a5c" : "#b6c98f"}
+        normalScale={new THREE.Vector2(0.55, 0.55)}
+        roughness={1}
+        metalness={0}
+      />
     </mesh>
   );
+}
+
+
+/* A fine, tiling noise normal map. Nothing in the physical world has a
+   perfectly even surface, and an untextured meshStandardMaterial does, which
+   is why props built from primitives read as plastic toys no matter how good
+   the shapes are. This is the cheap fix: a little relief on everything. */
+function useNoiseNormal() {
+  return useMemo(() => {
+    const N = 128;
+    const data = new Uint8Array(N * N * 4);
+    const hash = (x: number, y: number) => {
+      const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    // value noise at two frequencies so the grain isn't uniform static
+    const h = (x: number, y: number) =>
+      hash(x % N, y % N) * 0.65 +
+      hash(Math.floor(x / 4) % N, Math.floor(y / 4) % N) * 0.35;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const dx = h(x + 1, y) - h(x + N - 1, y);
+        const dy = h(x, y + 1) - h(x, y + N - 1);
+        const nx = -dx * 0.6;
+        const ny = -dy * 0.6;
+        const len = Math.hypot(nx, ny, 1);
+        const i = (y * N + x) * 4;
+        data[i] = ((nx / len) * 0.5 + 0.5) * 255;
+        data[i + 1] = ((ny / len) * 0.5 + 0.5) * 255;
+        data[i + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+        data[i + 3] = 255;
+      }
+    }
+    const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.needsUpdate = true;
+    return t;
+  }, []);
+}
+
+/**
+ * Walks the scene once and gives the grain to every standard material that
+ * doesn't already carry a texture of its own, leaving the photographed
+ * surfaces (ground, rock, bark, canvas) and every emissive material alone.
+ * Done as a traversal rather than by hand because the props are built from
+ * something like fifty inline materials.
+ */
+function SurfaceGrain({ night }: { night: boolean }) {
+  const scene = useThree((s) => s.scene);
+  const grain = useNoiseNormal();
+  useEffect(() => {
+    const seen = new Set<THREE.Material>();
+    const apply = (mat: THREE.Material) => {
+      const std = mat as THREE.MeshStandardMaterial;
+      if (!std.isMeshStandardMaterial || std.normalMap || seen.has(mat)) return;
+      seen.add(mat);
+      std.normalMap = grain;
+      std.normalScale = new THREE.Vector2(0.3, 0.3);
+      // and stop every surface reflecting light identically
+      std.roughness = Math.min(1, (std.roughness ?? 1) * 0.82 + 0.16);
+      std.needsUpdate = true;
+    };
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material;
+      if (Array.isArray(m)) m.forEach(apply);
+      else if (m) apply(m);
+    });
+  }, [scene, grain, night]);
+  return null;
 }
 
 /* ---------- scene ---------- */
@@ -1418,11 +1755,11 @@ function Scene({
   progress?: MotionValue<number>;
   onSelect?: (k: SectionKey) => void;
 }) {
-  const sky = night ? "#1a2347" : "#bfe6f3";
+  const sky = night ? "#241d22" : "#bfe6f3";
   return (
     <>
       <color attach="background" args={[sky]} />
-      <fog attach="fog" args={[sky, 32, 100]} />
+      <fog attach="fog" args={[sky, 85, 260]} />
       <SkyDome night={night} />
 
       <ambientLight intensity={night ? 0.58 : 0.62} />
@@ -1461,6 +1798,9 @@ function Scene({
           night={night}
           seed={i + 1}
           treeCount={p.t}
+          kind={p.kind}
+          stretch={p.stretch}
+          rotY={p.rotY}
         />
       ))}
 
@@ -1473,46 +1813,59 @@ function Scene({
       <Leaves count={10} />
       <LakeLife night={night} />
 
-      {/* clickable objects — one per section, spread across a near-grass arc */}
-      <Hotspot3D section="about" label="About" onSelect={onSelect} position={[-10, 0, 5.4]} rotation={0.6} scale={1.2} hit={[3, 2.4, 2.6]}>
-        <Tent />
-      </Hotspot3D>
-      <Hotspot3D section="stack" label="Stack" onSelect={onSelect} position={[-7.4, 0, 4.5]} rotation={0.45} scale={1.25} hit={[1.8, 2.2, 1.4]}>
-        <Backpack />
-      </Hotspot3D>
-      <Hotspot3D section="ironman" label="Goals" onSelect={onSelect} position={[-4.8, 0, 3.9]} rotation={0.2} scale={1.3} hit={[2.8, 2, 1.4]}>
-        <Bike />
-      </Hotspot3D>
-      <Hotspot3D section="contact" label="Contact" onSelect={onSelect} position={[-1.7, 0, 3.5]} scale={1.25} hit={[2.2, 1.8, 2.2]}>
+      {/* Clickable objects — one per section. Laid out the way a camp
+          actually ends up: the fire is the hub, the tent is pitched back near
+          the treeline with the pack dropped at its door, the bike is leaned up
+          short of it, and the things nobody put away (a ball, a flag, a phone)
+          are wherever they were left. The old layout sat them on an evenly
+          spaced symmetric arc, which read as generated rather than lived in. */}
+
+      {/* — camp core, gathered around the fire — */}
+      <Hotspot3D section="contact" label="Contact" onSelect={onSelect} position={[-1.2, 0, 3.4]} scale={1.25} hit={[2.2, 1.8, 2.2]}>
         <Campfire night={night} />
       </Hotspot3D>
-      <Hotspot3D section="experience" label="Experience" onSelect={onSelect} position={[0, 0, 3.2]} rotation={0.1} scale={1.2} tagHeight={3.2} hit={[1.6, 2.9, 1]}>
-        <Signpost />
-      </Hotspot3D>
-      <Hotspot3D section="music" label="Focus" onSelect={onSelect} position={[1.7, 0, 3.5]} scale={1.35} hit={[1.5, 2, 1.5]}>
+      <Hotspot3D section="music" label="Focus" onSelect={onSelect} position={[0.9, 0, 2.1]} rotation={-0.3} scale={1.3} hit={[1.5, 2, 1.5]}>
         <Lantern night={night} />
       </Hotspot3D>
-      <Hotspot3D section="interests" label="Interests" onSelect={onSelect} position={[4.8, 0, 3.9]} scale={1.45} hit={[1.6, 1.6, 1.6]}>
-        <SoccerBall />
-      </Hotspot3D>
-      <Hotspot3D section="projects" label="Projects" onSelect={onSelect} position={[7.4, 0, 4.5]} rotation={-0.45} scale={1.25} hit={[2.8, 1.9, 1.8]}>
+      <Hotspot3D section="projects" label="Projects" onSelect={onSelect} position={[-3.6, 0, 2.4]} rotation={0.62} scale={1.2} hit={[2.8, 1.9, 1.8]}>
         <LaptopLog />
       </Hotspot3D>
-      <Hotspot3D section="awards" label="Awards" onSelect={onSelect} position={[10, 0, 5.4]} rotation={-0.25} scale={1.15} tagHeight={3.4} hit={[1.8, 3.2, 1.4]}>
+
+      {/* — the tent, set back near tree cover, with its gear at the door — */}
+      <Hotspot3D section="about" label="About" onSelect={onSelect} position={[-9.4, 0, 4.3]} rotation={0.72} scale={1.2} hit={[3, 2.4, 2.6]}>
+        <Tent />
+      </Hotspot3D>
+      <Hotspot3D section="stack" label="Stack" onSelect={onSelect} position={[-6.9, 0, 5.9]} rotation={0.34} scale={1.25} hit={[1.8, 2.2, 1.4]}>
+        <Backpack />
+      </Hotspot3D>
+      <Hotspot3D section="ironman" label="Goals" onSelect={onSelect} position={[-4.3, 0, 6.9]} rotation={0.16} scale={1.3} hit={[2.8, 2, 1.4]}>
+        <Bike />
+      </Hotspot3D>
+
+      {/* — out past the fire, where the trail leaves the clearing — */}
+      <Hotspot3D section="experience" label="Experience" onSelect={onSelect} position={[2.7, 0, 5.3]} rotation={-0.22} scale={1.2} tagHeight={2.9} hit={[1.6, 2.9, 1]}>
+        <Signpost />
+      </Hotspot3D>
+      <Hotspot3D section="interests" label="Interests" onSelect={onSelect} position={[5.9, 0, 2.1]} scale={1.4} hit={[1.6, 1.6, 1.6]}>
+        <SoccerBall />
+      </Hotspot3D>
+      <Hotspot3D section="awards" label="Awards" onSelect={onSelect} position={[9.2, 0, 6.3]} rotation={-0.34} scale={1.15} tagHeight={3.1} hit={[1.8, 3.2, 1.4]}>
         <Flag />
       </Hotspot3D>
-      {/* the phone sits off the arc, down in the near-left grass so it lands in
-          the bottom-left corner of the opening view */}
-      <Hotspot3D section="wandr" label="Wandr" onSelect={onSelect} position={[-14, 0, 17]} rotation={0.5} scale={1.1} hit={[1.9, 2.4, 1.4]}>
+
+      {/* the phone, dropped in the near grass so it lands bottom-left of the
+          opening view */}
+      <Hotspot3D section="wandr" label="Wandr" onSelect={onSelect} position={[-13.2, 0, 16.5]} rotation={0.5} scale={1.1} hit={[1.9, 2.4, 1.4]}>
         <WandrPhone night={night} />
       </Hotspot3D>
 
       <JourneyRig progress={progress} />
+      <SurfaceGrain night={night} />
 
       <EffectComposer>
         <Bloom
-          intensity={night ? 0.95 : 0.4}
-          luminanceThreshold={night ? 0.2 : 0.65}
+          intensity={night ? 0.6 : 0.22}
+          luminanceThreshold={night ? 0.3 : 0.75}
           luminanceSmoothing={0.4}
           mipmapBlur
         />
@@ -1525,19 +1878,29 @@ export default function Clearing3D({
   night,
   progress,
   onSelect,
+  paused = false,
 }: {
   night: boolean;
   progress?: MotionValue<number>;
   onSelect?: (k: SectionKey) => void;
+  /** true while a section panel is open */
+  paused?: boolean;
 }) {
   return (
     <Canvas
       shadows
+      // A full 3D scene rendering flat out behind a panel starves the main
+      // thread, which is what left the panel sitting half transparent with the
+      // world showing through its text. Nothing in the scene is visible while
+      // a panel is open, so stop drawing it.
+      frameloop={paused ? "never" : "always"}
       dpr={[1, 1.6]}
-      camera={{ position: [0, 16, 40], fov: 49 }}
+      camera={{ position: [0, 13.5, 33], fov: 49 }}
       gl={{ antialias: true }}
     >
-      <Scene night={night} progress={progress} onSelect={onSelect} />
+      <Suspense fallback={null}>
+        <Scene night={night} progress={progress} onSelect={onSelect} />
+      </Suspense>
     </Canvas>
   );
 }

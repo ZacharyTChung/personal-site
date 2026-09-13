@@ -1,10 +1,5 @@
-import { Briefcase, GraduationCap, Users } from "lucide-react";
 import { SignpostSVG } from "@/components/scene/scene-objects";
-import {
-  SceneGlyph,
-  SectionGlow,
-  SectionEyebrow,
-} from "@/components/ui/scene-accents";
+import { SectionHead, MarginNote } from "@/components/ui/scene-accents";
 
 const roles = [
   {
@@ -60,18 +55,29 @@ const coursework = [
   "Discrete Methods",
 ];
 
-function RoleCard({ role }: { role: (typeof roles)[number] }) {
+type Role = (typeof roles)[number];
+
+/**
+ * One stop on the trail. Entries hang off a single rule with a marker at each
+ * one instead of each sitting in its own bordered card — a resume reads better
+ * as a continuous page than as a grid of boxes.
+ */
+function Stop({ role }: { role: Role }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 transition-colors hover:border-[rgb(var(--c-pop-gold)/0.5)]">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="text-lg font-semibold leading-snug text-foreground">
+    <li className="relative pb-8 pl-7 last:pb-0">
+      <span
+        aria-hidden="true"
+        className="absolute left-0 top-[0.45rem] h-[9px] w-[9px] -translate-x-1/2 rounded-full border-2 border-[rgb(var(--c-warm-1))] bg-background"
+      />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="font-display text-[1.2rem] font-semibold leading-snug text-foreground">
           {role.org}
         </h3>
-        <span className="whitespace-nowrap font-hand text-lg leading-none text-[rgb(var(--c-warm-1))]">
+        <span className="whitespace-nowrap font-hand text-[1.05rem] leading-none text-[rgb(var(--c-warm-1))]">
           {role.date}
         </span>
       </div>
-      <p className="mt-0.5 text-sm font-medium text-foreground/80">
+      <p className="mt-1 text-[0.95rem] font-medium text-foreground">
         {role.title}
       </p>
       <p className="text-sm text-muted-foreground">{role.sub}</p>
@@ -79,33 +85,29 @@ function RoleCard({ role }: { role: (typeof roles)[number] }) {
         {role.points.map((point) => (
           <li
             key={point}
-            className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+            className="flex gap-2.5 text-[0.9375rem] leading-[1.65] text-foreground/95"
           >
             <span
               aria-hidden="true"
-              className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-[rgb(var(--c-pop-gold))]"
+              className="mt-[0.7em] h-px w-3 shrink-0 bg-foreground/30"
             />
-            {point}
+            <span className="min-w-0">{point}</span>
           </li>
         ))}
       </ul>
-    </div>
+    </li>
   );
 }
 
-function GroupLabel({
-  icon: Icon,
-  children,
-}: {
-  icon: typeof Briefcase;
-  children: React.ReactNode;
-}) {
+function Trail({ label, items }: { label: string; items: Role[] }) {
   return (
-    <div className="mt-10 flex items-center gap-2 text-[rgb(var(--c-warm-1))] first:mt-0">
-      <Icon className="h-4 w-4" />
-      <span className="font-hand text-xl lowercase leading-none">
-        {children}
-      </span>
+    <div className="mt-9 first:mt-8">
+      <MarginNote>{label}</MarginNote>
+      <ol className="mt-4 border-l border-dashed border-[rgb(var(--c-warm-1)/0.45)]">
+        {items.map((role) => (
+          <Stop key={role.org} role={role} />
+        ))}
+      </ol>
     </div>
   );
 }
@@ -114,65 +116,46 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative overflow-hidden px-6 py-10 text-foreground md:py-12"
+      className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
-      <SectionGlow accent="--c-pop-gold" />
-      <div className="relative z-10 mx-auto max-w-3xl">
-        <div className="flex items-center gap-4">
-          <SceneGlyph Object={SignpostSVG} accent="--c-pop-gold" />
-          <div>
-            <SectionEyebrow accent="--c-pop-gold">
-              the trail so far
-            </SectionEyebrow>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-5xl">
-              Experience
-            </h2>
-          </div>
-        </div>
+      <div className="mx-auto max-w-3xl">
+        <SectionHead
+          object={SignpostSVG}
+          title="Experience"
+          accent="--c-pop-gold"
+        />
 
-        <div className="mt-8">
-          <GroupLabel icon={Briefcase}>work and research</GroupLabel>
-          <div className="mt-4 space-y-5">
-            {roles.map((role) => (
-              <RoleCard key={role.org} role={role} />
-            ))}
-          </div>
+        <Trail label="work and research" items={roles} />
+        <Trail label="leadership" items={leadership} />
 
-          <GroupLabel icon={Users}>leadership</GroupLabel>
-          <div className="mt-4 space-y-5">
-            {leadership.map((role) => (
-              <RoleCard key={role.org} role={role} />
-            ))}
-          </div>
-
-          <GroupLabel icon={GraduationCap}>education</GroupLabel>
-          <div className="mt-4 rounded-2xl border border-border bg-card p-6 transition-colors hover:border-[rgb(var(--c-pop-gold)/0.5)]">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="text-lg font-semibold leading-snug text-foreground">
-                University of Southern California
-              </h3>
-              <span className="whitespace-nowrap font-hand text-lg leading-none text-[rgb(var(--c-warm-1))]">
-                Expected May 2028
-              </span>
-            </div>
-            <p className="mt-0.5 text-sm font-medium text-foreground/80">
-              B.S. Computer Science and Business Administration
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Viterbi and Marshall · Los Angeles, CA
-            </p>
-            <p className="mt-3 text-xs uppercase tracking-[0.15em] text-muted-foreground">
-              Relevant coursework
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {coursework.map((course) => (
-                <span
-                  key={course}
-                  className="rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-foreground/80"
-                >
-                  {course}
+        <div className="mt-9">
+          <MarginNote>education</MarginNote>
+          <div className="mt-4 border-l border-dashed border-[rgb(var(--c-warm-1)/0.45)] pl-7">
+            <div className="relative">
+              <span
+                aria-hidden="true"
+                className="absolute -left-7 top-[0.45rem] h-[9px] w-[9px] -translate-x-1/2 rounded-full border-2 border-[rgb(var(--c-warm-1))] bg-background"
+              />
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h3 className="font-display text-[1.2rem] font-semibold leading-snug text-foreground">
+                  University of Southern California
+                </h3>
+                <span className="whitespace-nowrap font-hand text-[1.05rem] leading-none text-[rgb(var(--c-warm-1))]">
+                  Expected May 2028
                 </span>
-              ))}
+              </div>
+              <p className="mt-1 text-[0.95rem] font-medium text-foreground">
+                B.S. Computer Science and Business Administration
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Viterbi and Marshall · Los Angeles, CA
+              </p>
+              <p className="mt-4 font-hand text-base leading-none text-muted-foreground">
+                coursework
+              </p>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-foreground/95">
+                {coursework.join(" · ")}
+              </p>
             </div>
           </div>
         </div>

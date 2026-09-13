@@ -1,10 +1,6 @@
 import Image from "next/image";
 import { SoccerBallSVG } from "@/components/scene/scene-objects";
-import {
-  SceneGlyph,
-  SectionGlow,
-  SectionEyebrow,
-} from "@/components/ui/scene-accents";
+import { SectionHead } from "@/components/ui/scene-accents";
 
 const interests = [
   {
@@ -51,22 +47,17 @@ export function Interests() {
   return (
     <section
       id="interests"
-      className="relative overflow-hidden px-6 py-10 text-foreground md:py-12"
+      className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
-      <SectionGlow accent="--c-pop-lime" />
-      <div className="relative z-10 mx-auto max-w-5xl">
-        <div className="flex items-center gap-4">
-          <SceneGlyph Object={SoccerBallSVG} accent="--c-pop-lime" />
-          <div>
-            <SectionEyebrow accent="--c-pop-lime">interests</SectionEyebrow>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-5xl">
-              Outside of work
-            </h2>
-          </div>
-        </div>
+      <div className="mx-auto max-w-4xl">
+        <SectionHead
+          object={SoccerBallSVG}
+          title="Outside of work"
+          accent="--c-pop-lime"
+        />
 
         {/* taped trail-journal polaroids */}
-        <div className="mt-10 flex flex-wrap items-start justify-center gap-x-8 gap-y-16">
+        <div className="mt-12 flex flex-wrap items-start justify-center gap-x-8 gap-y-16">
           {interests.map((i) => (
             <figure
               key={i.title}
@@ -83,6 +74,10 @@ export function Interests() {
                   alt={i.title}
                   fill
                   sizes="260px"
+                  /* the panel is a fixed, separately scrolling container and
+                     Chrome's lazy-load observer doesn't fire in it until you
+                     scroll, so the photos showed up as five blank frames */
+                  loading="eager"
                   className="object-cover"
                 />
               </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
-import { Nav } from "@/components/sections/nav";
+import { Nav, SectionIndexList } from "@/components/sections/nav";
 import { ClearingHero } from "@/components/scene/clearing-hero";
 import { SectionDetail } from "@/components/scene/section-detail";
 import { isSectionKey, type SectionKey } from "@/components/scene/section-keys";
@@ -61,9 +61,14 @@ export function SiteExperience({
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* The world stays on screen behind an open panel: it is the whole
+          point of the site. Only the hero's own headline is hidden, since that
+          text sitting alongside the open section was what made it unreadable.
+          `inert` keeps focus inside the dialog either way. */}
       <div inert={selected !== null}>
         <Nav onSelect={open} />
-        <ClearingHero onSelect={open} />
+        <ClearingHero onSelect={open} paused={selected !== null} />
+        <SectionIndexList onSelect={open} />
       </div>
       <SectionDetail selected={selected} sections={sections} onClose={close} />
     </MotionConfig>

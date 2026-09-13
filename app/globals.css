@@ -12,22 +12,25 @@
     --c-accent-1: 78 70 62;
     --c-accent-2: 124 116 106;
     --c-accent-3: 168 160 150;
-    --c-warm-1: 255 153 51;
-    --c-warm-2: 255 116 84;
-    --c-warm-3: 232 88 56;
+    --c-warm-1: 199 114 48;
+    --c-warm-2: 186 92 62;
+    --c-warm-3: 158 68 46;
 
     /* dirt trail + a soft ground wash for the continuous landscape */
     --c-trail: 198 162 116;
     --c-land: 214 236 197;
 
-    /* pop accents — softened/pastel so they're lively but not neon */
-    --c-pop-coral: 236 130 122;
-    --c-pop-teal: 96 186 198;
-    --c-pop-violet: 158 142 226;
-    --c-pop-gold: 234 188 96;
-    --c-pop-lime: 124 188 132;
-    --c-pop-pink: 232 146 196;
-    --c-pop-sky: 132 190 222;
+    /* accents pulled from things that are actually this colour outdoors:
+       fired clay, lichen, ochre, moss, slate, heather, brick. Narrow and
+       desaturated on purpose — a rainbow of pastels is the thing that makes
+       a site look machine-assembled. */
+    --c-pop-coral: 176 84 58;   /* fired clay */
+    --c-pop-teal: 74 118 114;   /* lichen */
+    --c-pop-violet: 122 104 118; /* dried heather */
+    --c-pop-gold: 166 124 52;   /* ochre */
+    --c-pop-lime: 108 124 74;   /* moss */
+    --c-pop-pink: 162 100 88;   /* faded brick */
+    --c-pop-sky: 98 124 146;    /* wet slate */
 
     /* scene — Banff / Lake Louise: turquoise glacial lake, alpine sky,
        hazy grey-blue distant mountains, deep evergreen forest */
@@ -53,73 +56,81 @@
     --secondary: 40 32% 93%;
     --secondary-foreground: 24 18% 16%;
     --muted: 40 32% 93%;
-    --muted-foreground: 28 10% 40%;
-    --accent: 24 100% 58%;
+    --muted-foreground: 26 12% 33%;
+    --accent: 24 61% 48%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 36 30% 87%;
     --input: 36 30% 87%;
-    --ring: 24 100% 58%;
-    --radius: 0.875rem;
+    --ring: 24 61% 48%;
+    --radius: 0.375rem;
+
+    /* the section panel, declared plainly so it can never fail to paint */
+    --sheet: 253 252 249;
   }
 
-  /* dark mode — cozy night version of the world */
+  /* Dark mode, and the default. Every value here is warm: the greys carry
+     brown in them rather than blue, so the whole thing reads like lamplight
+     in a room rather than a cool product UI at night. */
   .dark {
-    --c-bg-1: 22 22 25;
-    --c-bg-2: 32 32 36;
-    --c-bg-3: 46 46 52;
-    --c-fg: 240 234 222;
-    --c-accent-1: 214 208 198;
-    --c-accent-2: 168 162 152;
-    --c-accent-3: 120 114 104;
-    --c-warm-1: 255 168 70;
-    --c-warm-2: 244 122 86;
-    --c-warm-3: 224 92 62;
+    --c-bg-1: 24 21 18;
+    --c-bg-2: 33 29 25;
+    --c-bg-3: 46 40 34;
+    --c-fg: 240 231 216;
+    --c-accent-1: 214 203 186;
+    --c-accent-2: 166 154 138;
+    --c-accent-3: 118 107 94;
+    --c-warm-1: 226 166 86;
+    --c-warm-2: 208 130 76;
+    --c-warm-3: 186 104 62;
 
     --c-trail: 104 84 60;
     --c-land: 26 40 30;
 
-    --c-pop-coral: 255 122 122;
-    --c-pop-teal: 56 214 232;
-    --c-pop-violet: 172 144 255;
-    --c-pop-gold: 255 205 72;
-    --c-pop-lime: 110 222 130;
-    --c-pop-pink: 255 138 212;
-    --c-pop-sky: 110 210 255;
+    /* same dyes, lifted enough to hold up on the dark ground */
+    --c-pop-coral: 216 128 98;
+    --c-pop-teal: 126 168 158;
+    --c-pop-violet: 176 154 162;
+    --c-pop-gold: 220 176 100;
+    --c-pop-lime: 158 170 116;
+    --c-pop-pink: 208 146 132;
+    --c-pop-sky: 152 170 184;
 
-    /* night clearing */
-    --s-sky-top: 18 19 28;
-    --s-sky-bottom: 44 36 40;
+    /* the clearing after dark: a warm horizon where the sun went down,
+       not a blue-hour photograph */
+    --s-sky-top: 22 19 26;
+    --s-sky-bottom: 58 40 34;
     --s-sun: 255 214 138;
-    --s-pine-far: 40 48 52;
-    --s-pine-mid: 27 35 37;
-    --s-pine-near: 15 21 22;
-    --s-water: 38 84 92;
-    --s-water-deep: 22 52 60;
-    --s-ground: 30 37 30;
-    --s-ground-shadow: 15 20 15;
+    --s-pine-far: 46 44 44;
+    --s-pine-mid: 31 33 31;
+    --s-pine-near: 18 20 19;
+    --s-water: 46 72 72;
+    --s-water-deep: 26 46 48;
+    --s-ground: 34 33 26;
+    --s-ground-shadow: 17 16 13;
 
-    --background: 222 16% 11%;
-    --foreground: 38 36% 92%;
-    --card: 222 14% 15%;
-    --card-foreground: 38 36% 92%;
-    --popover: 222 14% 15%;
-    --popover-foreground: 38 36% 92%;
-    --primary: 38 36% 92%;
-    --primary-foreground: 222 16% 11%;
-    --secondary: 222 12% 20%;
-    --secondary-foreground: 38 36% 92%;
-    --muted: 222 12% 20%;
-    --muted-foreground: 36 14% 72%;
-    --accent: 24 100% 62%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 60% 55%;
+    --background: 26 14% 9%;
+    --foreground: 36 34% 90%;
+    --card: 26 12% 13%;
+    --card-foreground: 36 34% 90%;
+    --popover: 26 12% 13%;
+    --popover-foreground: 36 34% 90%;
+    --primary: 36 34% 90%;
+    --primary-foreground: 26 14% 9%;
+    --secondary: 26 10% 18%;
+    --secondary-foreground: 36 34% 90%;
+    --muted: 26 10% 18%;
+    --muted-foreground: 34 16% 74%;
+    --accent: 32 68% 60%;
+    --accent-foreground: 26 14% 9%;
+    --destructive: 0 58% 54%;
     --destructive-foreground: 0 0% 100%;
-    --border: 222 12% 24%;
-    --input: 222 12% 24%;
-    --ring: 24 100% 62%;
-    --radius: 0.875rem;
+    --border: 28 10% 22%;
+    --input: 28 10% 22%;
+    --ring: 32 68% 60%;
+    --radius: 0.375rem;
+    --sheet: 43 38 34;
   }
 }
 
@@ -138,22 +149,12 @@
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E"),
       radial-gradient(
-        circle at 10% 0%,
-        rgb(var(--c-pop-teal) / 0.09),
-        transparent 48%
-      ),
-      radial-gradient(
-        circle at 90% 6%,
-        rgb(var(--c-pop-coral) / 0.09),
-        transparent 48%
-      ),
-      radial-gradient(
-        circle at 50% 100%,
-        rgb(var(--c-pop-gold) / 0.07),
-        transparent 55%
+        ellipse at 50% -10%,
+        rgb(var(--c-warm-1) / 0.06),
+        transparent 60%
       );
-    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-    background-size: 180px 180px, auto, auto, auto;
+    background-repeat: repeat, no-repeat;
+    background-size: 180px 180px, auto;
   }
 
   /* paper-grain texture overlay (used on the hero scene) */
@@ -205,6 +206,79 @@
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* Fraunces ships "SOFT" (how rounded the terminals are) and "WONK" (swashy
+   alternates for g, y, and friends) as variable axes. Left at their defaults
+   it reads like a slick fashion serif; turned up it reads hand-cut, which is
+   the whole reason it's here. */
+.font-display {
+  font-variation-settings: "SOFT" 45, "WONK" 1;
+}
+
+/* the handwritten face sits small and is a note in the margin, not a voice —
+   keep it from ever shouting */
+.font-hand {
+  letter-spacing: 0.005em;
+}
+
+/* The scrim behind the sheet.
+   At 42% the world was still busy enough to compete with the open section,
+   which is what put this back to where it started. At 82% the world was gone
+   entirely, which loses the point of the site. This sits between: the clearing
+   is clearly still there, but it has plainly receded behind the panel. */
+.panel-backdrop {
+  background: rgb(26 20 15 / 0.72);
+}
+
+.dark .panel-backdrop {
+  background: rgb(5 4 3 / 0.78);
+}
+
+/* The section panel.
+   A photographed paper texture was tried here and read as grey scratchy
+   mottling, which looked cheaper than no texture at all. It is a clean solid
+   sheet now: a warm off-white on light, warm charcoal on dark, with a crisp
+   edge and a shadow that reads as a few millimetres of lift. */
+.section-sheet {
+  /* Literal colours, deliberately. Everything else on the page resolves a CSS
+     variable to get its colour, and if any one of those fails to parse the
+     declaration is dropped: a dropped background paints transparent and
+     dropped text falls back to initial black, which is exactly the "black text
+     on a dark background" failure. Nothing here can be dropped. `color` is set
+     on the sheet too, so even if a text utility inside fails, every descendant
+     inherits a readable colour instead of black. */
+  background-color: #fdfcf9;
+  color: #2b2521;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 3px;
+  /* tight and crisp. A wide soft shadow reads as a smoky halo round the
+     panel rather than as lift. */
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 8px 18px -8px rgba(0, 0, 0, 0.45);
+}
+
+.dark .section-sheet {
+  background-color: #2b2622;
+  color: #efe7dd;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 186, 0.12),
+    0 1px 0 rgba(0, 0, 0, 0.6),
+    0 8px 20px -8px rgba(0, 0, 0, 0.6);
+}
+
+/* Secondary text gets a literal colour too. Everything else needs no rule:
+   if a variable-based colour fails to parse the browser drops that
+   declaration, and the element then inherits the sheet's literal colour. */
+.section-sheet .text-muted-foreground {
+  color: #5c524a;
+}
+
+.dark .section-sheet .text-muted-foreground {
+  color: #b3a79a;
+}
+
 
 /* honor the OS "reduce motion" setting site-wide */
 @media (prefers-reduced-motion: reduce) {

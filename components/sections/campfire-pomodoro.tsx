@@ -199,7 +199,7 @@ export function CampfirePomodoro() {
               className={`rounded-full px-5 py-0.5 transition-colors ${
                 mode === m
                   ? "bg-[rgb(var(--c-warm-1)/0.22)] text-[rgb(var(--c-warm-3))] dark:text-[#ffd9a0]"
-                  : "text-foreground/55 hover:text-foreground/85"
+                  : "text-foreground/55 hover:text-foreground"
               }`}
             >
               {m}

@@ -53,11 +53,11 @@ export function RaceCountdown({
   ];
 
   return (
-    <div className="rounded-2xl border border-border bg-card/60 p-6 backdrop-blur-sm md:p-8">
+    <div className="rounded-md border border-border bg-card/60 p-6 md:p-8">
       <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">
-            Race day
+          <p className="font-hand text-lg leading-none text-[rgb(var(--c-warm-1))]">
+            race day
           </p>
           <p className="mt-1 font-display text-2xl font-semibold text-foreground md:text-3xl">
             {raceLabel ?? "Ironman"}
@@ -77,12 +77,12 @@ export function RaceCountdown({
         {units.map(([label, value]) => (
           <div
             key={label}
-            className="min-w-0 rounded-xl border border-border bg-muted/40 p-2 text-center md:p-3"
+            className="min-w-0 rounded-md border border-border bg-muted/40 p-2 text-center md:p-3"
           >
             <p className="font-display text-2xl font-bold tabular-nums text-foreground md:text-4xl">
               {value.toString().padStart(2, "0")}
             </p>
-            <p className="mt-1 truncate text-[9px] uppercase tracking-[0.12em] text-muted-foreground md:text-[11px]">
+            <p className="mt-1 truncate font-hand text-sm lowercase leading-none text-muted-foreground md:text-base">
               {label}
             </p>
           </div>
@@ -91,7 +91,7 @@ export function RaceCountdown({
 
       <div className="mt-7">
         <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-          <span>Training progress</span>
+          <span className="font-hand text-base lowercase leading-none">training progress</span>
           <span className="tabular-nums text-foreground">{pct.toFixed(1)}%</span>
         </div>
         <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted">

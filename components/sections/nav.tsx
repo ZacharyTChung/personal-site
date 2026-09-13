@@ -1,130 +1,130 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Github, Linkedin } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { NAV_ORDER, SECTION_LABELS, type SectionKey } from "@/components/scene/section-keys";
+import {
+  NAV_ORDER,
+  SECTION_LABELS,
+  type SectionKey,
+} from "@/components/scene/section-keys";
 
+const SOCIALS = [
+  { href: "https://github.com/ZacharyTChung", label: "GitHub", Icon: Github },
+  {
+    href: "https://www.linkedin.com/in/zacharychung",
+    label: "LinkedIn",
+    Icon: Linkedin,
+  },
+];
+
+/**
+ * A thin bar at the top for identity and off-site links, and an index down the
+ * right edge for the sections.
+ *
+ * The index is set as a list of names with a tick against each, the way a
+ * contents list runs down the edge of a field guide. It sits where the journey
+ * progress dots used to: those were seven unlabelled dots that said far less
+ * than ten named sections do, so the rail carries the names instead.
+ */
 export function Nav({ onSelect }: { onSelect?: (k: SectionKey) => void }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // close the mobile menu on Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
-
-  const pick = (key: SectionKey) => {
-    setMenuOpen(false);
-    onSelect?.(key);
-  };
-
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 px-4 transition-all duration-300",
-        scrolled ? "py-2" : "py-4",
-      )}
-    >
-      <nav
-        className={cn(
-          "mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-2xl px-4 py-2 transition-all duration-300",
-          scrolled || menuOpen
-            ? "border border-[rgb(var(--c-warm-1)/0.2)] bg-[rgb(var(--c-bg-2)/0.95)] shadow-sm"
-            : "border border-transparent",
-        )}
-      >
-        <Link href="#top" className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-          <span className="font-hud text-[10px] text-[rgb(var(--c-warm-1))]">▲</span>
-          <span className="font-display text-lg tracking-tight text-foreground">
-            Zachary Chung
-          </span>
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 px-5 py-4 md:px-7">
+        <Link
+          href="#top"
+          className="shrink-0 whitespace-nowrap font-display text-[1.05rem] font-semibold uppercase tracking-[0.08em] text-foreground/90 transition-colors hover:text-foreground md:text-[1.2rem]"
+        >
+          Zachary Chung
         </Link>
 
-        <ul className="hidden items-center gap-0.5 lg:flex">
+        <div className="flex items-center gap-1.5">
+          {SOCIALS.map(({ href, label, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              className="hidden h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground sm:flex"
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </a>
+          ))}
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => onSelect?.("contact")}
+            className="whitespace-nowrap rounded-full border border-[rgb(var(--c-warm-1)/0.5)] px-4 py-1.5 text-[13px] leading-none text-[rgb(var(--c-warm-1))] transition-colors hover:bg-[rgb(var(--c-warm-1)/0.12)]"
+          >
+            Contact
+          </button>
+        </div>
+      </header>
+
+      {/* the index, desktop */}
+      <nav
+        aria-label="Sections"
+        className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 pr-5 md:block lg:pr-7"
+      >
+        <ul className="flex flex-col items-end gap-[3px]">
           {NAV_ORDER.map((key) => (
-            <li key={key}>
+            <li key={key} className="w-full">
               <button
                 type="button"
-                onClick={() => pick(key)}
-                className="group flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground lg:px-2.5 lg:text-sm"
+                onClick={() => onSelect?.(key)}
+                className="group flex w-full items-center justify-end gap-2.5 py-[3px] text-right"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-foreground/25 transition-colors group-hover:bg-[rgb(var(--c-warm-1))]" />
-                {SECTION_LABELS[key]}
+                <span className="text-[13px] leading-none text-foreground transition-colors group-hover:text-[rgb(var(--c-warm-1))]">
+                  {SECTION_LABELS[key]}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-px w-4 bg-foreground/45 transition-all duration-200 group-hover:w-7 group-hover:bg-[rgb(var(--c-warm-1))]"
+                />
               </button>
             </li>
           ))}
         </ul>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            type="button"
-            onClick={() => pick("contact")}
-            className="hidden whitespace-nowrap rounded-full border-2 border-[rgb(var(--c-warm-1)/0.55)] bg-[rgb(var(--c-warm-1)/0.15)] px-4 py-1 font-hand text-lg leading-none text-[rgb(var(--c-warm-1))] transition-transform hover:-rotate-2 hover:scale-105 sm:block lg:hidden xl:block"
-          >
-            get in touch
-          </button>
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-foreground/15 text-foreground transition-colors hover:border-[rgb(var(--c-warm-1)/0.55)] lg:hidden"
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
       </nav>
+    </>
+  );
+}
 
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            {/* tap anywhere outside to dismiss */}
+/**
+ * The same index as a plain list, for phones. The rail would cover a third of
+ * a portrait screen, so on small viewports the sections sit under the scene
+ * instead. Also the reduced-motion and no-WebGL path's only way around.
+ */
+export function SectionIndexList({
+  onSelect,
+}: {
+  onSelect?: (k: SectionKey) => void;
+}) {
+  return (
+    <nav
+      aria-label="Sections"
+      className="border-t border-border bg-background px-5 py-5 md:hidden"
+    >
+      <ul className="grid grid-cols-2 gap-x-4">
+        {NAV_ORDER.map((key) => (
+          <li key={key}>
             <button
               type="button"
-              aria-label="Close menu"
-              onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 -z-10 cursor-default lg:hidden"
-            />
-            <motion.ul
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className="mx-auto mt-2 grid max-w-6xl grid-cols-2 gap-1 rounded-2xl border border-[rgb(var(--c-warm-1)/0.2)] bg-[rgb(var(--c-bg-2)/0.97)] p-3 shadow-md lg:hidden"
+              onClick={() => onSelect?.(key)}
+              className="flex w-full items-center gap-2.5 border-b border-border/60 py-2.5 text-left"
             >
-              {NAV_ORDER.map((key) => (
-                <li key={key}>
-                  <button
-                    type="button"
-                    onClick={() => pick(key)}
-                    className="group flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-muted-foreground transition-colors hover:bg-[rgb(var(--c-warm-1)/0.1)] hover:text-foreground"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-foreground/25 transition-colors group-hover:bg-[rgb(var(--c-warm-1))]" />
-                    {SECTION_LABELS[key]}
-                  </button>
-                </li>
-              ))}
-            </motion.ul>
-          </>
-        )}
-      </AnimatePresence>
-    </header>
+              <span
+                aria-hidden="true"
+                className="h-px w-3 shrink-0 bg-[rgb(var(--c-warm-1))]"
+              />
+              <span className="text-sm text-foreground/95">
+                {SECTION_LABELS[key]}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

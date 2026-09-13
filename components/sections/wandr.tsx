@@ -1,36 +1,27 @@
 import Image from "next/image";
-import { ArrowUpRight, Bell, ListOrdered, MapPin, Share2, Users } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { WandrPhoneSVG } from "@/components/scene/scene-objects";
-import {
-  SceneGlyph,
-  SectionGlow,
-  SectionEyebrow,
-} from "@/components/ui/scene-accents";
+import { SectionHead } from "@/components/ui/scene-accents";
 import { WANDR_APP_STORE_URL } from "@/lib/wandr";
 
 const features = [
   {
-    icon: MapPin,
     title: "Build the map",
     text: "Drop a pin anywhere in the world. Add photos, a date, and a note, or let wandr read your camera roll and suggest the trips you never logged.",
   },
   {
-    icon: ListOrdered,
     title: "Rank what you've seen",
     text: "Two places, one question: which was better? A handful of taps and your list orders itself. Scores shift as you add more, the way a real opinion does.",
   },
   {
-    icon: Bell,
     title: "A wishlist that finds you",
     text: "Save the places you want to go. Turn on wishlist alerts and wandr tells you when you're near one.",
   },
   {
-    icon: Share2,
     title: "Share the map, not a screenshot",
     text: "Year cards, passport cards, trip cards, and journey routes, all built from your real pins.",
   },
   {
-    icon: Users,
     title: "Travel with friends",
     text: "Follow the people you travel with, see where they've been, and compare your maps head to head.",
   },
@@ -50,28 +41,24 @@ export function WandrSection() {
   return (
     <section
       id="wandr"
-      className="relative overflow-hidden px-6 py-10 text-foreground md:py-12"
+      className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
-      <SectionGlow accent="--c-pop-teal" />
-      <div className="relative z-10 mx-auto max-w-3xl">
-        <div className="flex items-center gap-4">
-          <SceneGlyph Object={WandrPhoneSVG} accent="--c-pop-teal" />
-          <div>
-            <SectionEyebrow accent="--c-pop-teal">my iOS app</SectionEyebrow>
-            <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-5xl">
-              wandr
-            </h2>
-          </div>
-        </div>
+      <div className="mx-auto max-w-3xl">
+        <SectionHead
+          object={WandrPhoneSVG}
+          title="wandr"
+          note="my iOS app"
+          accent="--c-pop-teal"
+        />
 
         {/* the app, its icon, and where to get it */}
-        <div className="mt-8 flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+        <div className="mt-8 flex flex-col gap-5 border-y border-border/70 py-6 sm:flex-row sm:items-center sm:gap-7">
           <Image
             src="/images/wandr-icon.png"
             alt="wandr app icon"
             width={112}
             height={112}
-            className="h-24 w-24 shrink-0 rounded-[22%] border border-border shadow-[3px_3px_0_rgb(0_0_0_/_0.12)] sm:h-28 sm:w-28"
+            className="h-24 w-24 shrink-0 rounded-[22%] border border-border sm:h-28 sm:w-28"
           />
           <div className="min-w-0 flex-1">
             <p className="font-display text-2xl font-semibold leading-tight">
@@ -80,15 +67,15 @@ export function WandrSection() {
             <p className="text-muted-foreground">
               Travel Journal &amp; Map. Map the trips you&apos;ve taken.
             </p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              Free on the App Store · iOS
+            <p className="mt-1.5 font-hand text-base leading-none text-muted-foreground">
+              free on the App Store, iOS
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <a
                 href={WANDR_APP_STORE_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2.5 rounded-xl bg-foreground px-4 py-2.5 text-background shadow-sm transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2.5 rounded-md bg-foreground px-4 py-2.5 text-background transition-transform hover:-translate-y-0.5"
               >
                 <AppleGlyph className="h-6 w-6" />
                 <span className="text-left leading-none">
@@ -112,43 +99,36 @@ export function WandrSection() {
           comparisons, not five stars from a stranger.
         </p>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <dl className="mt-9">
           {features.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-[rgb(var(--c-pop-teal)/0.6)]"
+              className="border-b border-border/70 py-4 first:border-t sm:flex sm:gap-8"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[rgb(var(--c-pop-teal)/0.5)] bg-[rgb(var(--c-pop-teal)/0.15)] text-foreground">
-                <f.icon className="h-4 w-4" />
-              </span>
-              <h3 className="mt-3 font-semibold leading-snug">{f.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+              <dt className="shrink-0 font-display text-[1.05rem] font-semibold leading-snug text-foreground sm:w-56 sm:pt-0.5">
+                {f.title}
+              </dt>
+              <dd className="mt-1 text-[0.9375rem] leading-[1.7] text-foreground/95 sm:mt-0">
                 {f.text}
-              </p>
+              </dd>
             </div>
           ))}
-          <div className="rounded-2xl border border-dashed border-border p-5 text-sm leading-relaxed text-muted-foreground">
-            Free to use, with an optional wandr+ membership. No ads. Your map
-            is yours: make your account private, or hide your places or
-            photos, whenever you like.
-          </div>
-        </div>
+        </dl>
 
-        <div className="mt-8 border-t border-border pt-6">
+        <p className="mt-6 max-w-2xl font-hand text-lg leading-snug text-muted-foreground">
+          Free to use, with an optional wandr+ membership. No ads. Your map is
+          yours: make your account private, or hide your places or photos,
+          whenever you like.
+        </p>
+
+        <div className="mt-8 border-t border-border/70 pt-6">
           <p className="text-sm text-muted-foreground">
             I designed and built wandr solo: the Firestore schema, auth, the
             Mapbox GL globe, and the release pipeline.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {stack.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] text-muted-foreground"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {stack.join(" · ")}
+          </p>
         </div>
       </div>
     </section>
