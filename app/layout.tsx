@@ -58,7 +58,7 @@ const personJsonLd = {
   },
   sameAs: [
     "https://github.com/ZacharyTChung",
-    "https://www.linkedin.com/in/zacharychung",
+    "https://www.linkedin.com/in/zachary-chung-07012a319",
   ],
 };
 

@@ -12,7 +12,7 @@ import {
 const SOCIALS = [
   { href: "https://github.com/ZacharyTChung", label: "GitHub", Icon: Github },
   {
-    href: "https://www.linkedin.com/in/zacharychung",
+    href: "https://www.linkedin.com/in/zachary-chung-07012a319",
     label: "LinkedIn",
     Icon: Linkedin,
   },

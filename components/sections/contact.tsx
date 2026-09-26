@@ -22,8 +22,8 @@ const seats: Seat[] = [
   {
     icon: Linkedin,
     label: "LinkedIn",
-    value: "zacharychung",
-    href: "https://www.linkedin.com/in/zacharychung",
+    value: "Zachary Chung",
+    href: "https://www.linkedin.com/in/zachary-chung-07012a319",
     pos: "md:right-[1%] md:top-[12%]",
   },
   {
