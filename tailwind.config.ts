@@ -19,6 +19,7 @@ const config: Config = {
         // the display face is a serif now, so the fallback has to be too
         display: ["var(--font-display)", "Georgia", "ui-serif", "serif"],
         hand: ["var(--font-hand)", "ui-rounded", "cursive"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
         // legacy "hud" usages now render in the handwritten font
         hud: ["var(--font-hand)", "ui-rounded", "cursive"],
       },

@@ -23,6 +23,7 @@ export function About() {
       <div className="mx-auto max-w-4xl">
         <SectionHead
           object={TentSVG}
+          section="about"
           title="About me"
           accent="--c-pop-coral"
         />
@@ -44,13 +45,13 @@ export function About() {
           </p>
         </div>
 
-        <dl className="mt-10 border-t border-border/70">
+        <dl className="mt-10 border-t border-foreground/15">
           {facts.map(([label, value]) => (
             <div
               key={label}
-              className="flex flex-col gap-0.5 border-b border-border/70 py-3 sm:flex-row sm:gap-6 sm:py-2.5"
+              className="grid gap-x-6 gap-y-0.5 border-b border-foreground/15 py-3 sm:grid-cols-[8.5rem_1fr]"
             >
-              <dt className="shrink-0 font-hand text-lg leading-snug text-[rgb(var(--c-warm-1))] sm:w-36 sm:pt-0.5">
+              <dt className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-muted-foreground sm:pt-1">
                 {label}
               </dt>
               <dd className="text-[0.95rem] leading-relaxed text-foreground/95">

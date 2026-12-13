@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Karla, Fraunces, Kalam } from "next/font/google";
+import { Karla, Fraunces, Kalam, IBM_Plex_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -23,6 +23,14 @@ const kalam = Kalam({
   subsets: ["latin"],
   weight: ["300", "400", "700"],
   variable: "--font-hand",
+  display: "swap",
+});
+
+// mono: dates, numbers and labels, the columns of the index
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
 });
 
@@ -86,7 +94,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${karla.variable} ${fraunces.variable} ${kalam.variable} font-sans`}
+        className={`${karla.variable} ${fraunces.variable} ${kalam.variable} ${plexMono.variable} font-sans`}
       >
         <script
           type="application/ld+json"

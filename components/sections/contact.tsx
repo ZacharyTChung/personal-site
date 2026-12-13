@@ -1,14 +1,11 @@
 import { Mail, Github, Linkedin, MapPin, Phone } from "lucide-react";
+import { SectionHead } from "@/components/ui/scene-accents";
 
 type Seat = {
   icon: typeof Github;
   label: string;
   value: string;
   href: string | null;
-  /** desktop position around the fire */
-  pos: string;
-  /** wider desktop card with smaller text, for long values like the email */
-  wide?: boolean;
 };
 
 const seats: Seat[] = [
@@ -17,36 +14,30 @@ const seats: Seat[] = [
     label: "GitHub",
     value: "ZacharyTChung",
     href: "https://github.com/ZacharyTChung",
-    pos: "md:left-[1%] md:top-[12%]",
   },
   {
     icon: Linkedin,
     label: "LinkedIn",
     value: "Zachary Chung",
     href: "https://www.linkedin.com/in/zachary-chung-07012a319",
-    pos: "md:right-[1%] md:top-[12%]",
   },
   {
     icon: Mail,
     label: "Email",
     value: "zacharytylerchung@gmail.com",
     href: "mailto:zacharytylerchung@gmail.com",
-    pos: "md:left-[2%] md:bottom-[10%]",
-    wide: true,
   },
   {
     icon: Phone,
     label: "Phone",
     value: "626.491.8380",
     href: "tel:+16264918380",
-    pos: "md:right-[4%] md:bottom-[10%]",
   },
   {
     icon: MapPin,
     label: "Based in",
     value: "Los Angeles, CA",
     href: null,
-    pos: "md:bottom-[-3%] md:left-1/2 md:-translate-x-1/2",
   },
 ];
 
@@ -54,7 +45,7 @@ function Campfire() {
   return (
     <svg
       viewBox="0 0 220 170"
-      className="h-auto w-[210px] md:w-[250px]"
+      className="h-auto w-[200px]"
       aria-hidden="true"
     >
       <defs>
@@ -119,90 +110,63 @@ function Campfire() {
   );
 }
 
-function SeatCard({ seat }: { seat: Seat }) {
-  const Icon = seat.icon;
-  const inner = (
-    <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[rgb(var(--c-warm-1)/0.35)] bg-[rgb(var(--c-warm-1)/0.12)] text-[rgb(var(--c-warm-1))]">
-        <Icon className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 text-left">
-        <span className="block font-hand text-base leading-none text-muted-foreground">
-          {seat.label.toLowerCase()}
-        </span>
-        <span
-          className={`mt-1 block break-all font-medium text-foreground ${
-            seat.wide ? "text-sm md:text-[13px]" : "text-sm"
-          }`}
-        >
-          {seat.value}
-        </span>
-      </span>
-    </>
-  );
-
-  const className = `flex w-full max-w-xs items-center gap-3 rounded-md px-3 py-2.5 text-left transition md:absolute ${
-    seat.wide ? "md:w-[286px]" : "md:w-[226px]"
-  } ${seat.pos}`;
-
-  if (seat.href) {
-    return (
-      <a
-        href={seat.href}
-        target={seat.href.startsWith("http") ? "_blank" : undefined}
-        rel={seat.href.startsWith("http") ? "noreferrer" : undefined}
-        className={`${className} hover:-translate-y-0.5 hover:bg-[rgb(var(--c-warm-1)/0.09)]`}
-      >
-        {inner}
-      </a>
-    );
-  }
-  return <div className={className}>{inner}</div>;
-}
-
 export function Contact() {
   return (
     <section
       id="contact"
       className="relative px-6 pb-10 pt-10 text-foreground md:px-10 md:pt-12"
     >
-      <div className="relative mx-auto max-w-4xl text-center">
-        <p className="font-hand text-xl leading-none text-[rgb(var(--c-warm-1))]">
-          come sit down
-        </p>
-        <h2 className="mt-2.5 font-display text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.015em] md:text-[2.8rem]">
-          Get in touch
-        </h2>
-        <p className="mx-auto mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-foreground/95">
-          I&apos;m looking for software engineering and technical product
-          roles. Email is the fastest way to reach me.
-        </p>
+      <div className="relative mx-auto max-w-3xl">
+        <SectionHead section="contact" title="Get in touch" accent="--c-warm-1">
+          <p className="text-[1.0625rem] text-foreground/90">
+            I&apos;m looking for software engineering and technical product
+            roles. Email is the fastest way to reach me.
+          </p>
+        </SectionHead>
 
-        {/* campfire with the socials gathered around it */}
-        <div className="relative mx-auto mt-8 flex max-w-3xl flex-col items-center gap-4 md:mt-10 md:block md:h-[400px]">
-          {/* warm hearth glow (desktop) */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 hidden h-[360px] w-[360px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl md:block"
-            style={{
-              background:
-                "radial-gradient(circle, rgb(var(--c-warm-1) / 0.2), transparent 70%)",
-            }}
-          />
+        <div className="mt-8 grid items-center gap-8 md:grid-cols-[1fr_220px]">
+          <ul className="border-t border-foreground/15">
+            {seats.map((s) => {
+              const Icon = s.icon;
+              const value = (
+                <span className="inline-flex min-w-0 items-center gap-2.5 break-all">
+                  <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {s.value}
+                </span>
+              );
+              return (
+                <li
+                  key={s.label}
+                  className="grid gap-x-6 gap-y-1 border-b border-foreground/15 py-3.5 sm:grid-cols-[6.5rem_1fr]"
+                >
+                  <span className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-muted-foreground sm:pt-0.5">
+                    {s.label}
+                  </span>
+                  {s.href ? (
+                    <a
+                      href={s.href}
+                      target={s.href.startsWith("http") ? "_blank" : undefined}
+                      rel={s.href.startsWith("http") ? "noreferrer" : undefined}
+                      className="text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
+                    >
+                      {value}
+                    </a>
+                  ) : (
+                    <span className="text-foreground">{value}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
 
-          {/* fire */}
-          <div className="md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2">
+          {/* the fire from the clearing, still burning */}
+          <div className="hidden justify-center md:flex">
             <Campfire />
           </div>
-
-          {/* seats */}
-          {seats.map((s) => (
-            <SeatCard key={s.label} seat={s} />
-          ))}
         </div>
       </div>
 
-      <footer className="relative mt-10 border-t border-border/70 pt-7 text-center text-xs text-muted-foreground">
+      <footer className="relative mx-auto mt-12 max-w-3xl border-t border-foreground/15 pt-6 font-mono text-[11px] text-muted-foreground">
         <p>
           Built in Los Angeles with Next.js and Tailwind. ©{" "}
           {new Date().getFullYear()} Zachary Chung.

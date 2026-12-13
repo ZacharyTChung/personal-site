@@ -8,38 +8,27 @@ const interests = [
     blurb:
       "I've played since I was a kid and never really stopped. Pickup games, leagues, and the occasional match on the couch.",
     image: "/images/soccer.JPEG",
-    rotClass: "-rotate-3",
-    tape: "--c-pop-lime",
   },
   {
     title: "travel",
     blurb: "I'll go pretty much anywhere new, usually for the food and the people.",
-
     image: "/images/travel.jpg",
-    rotClass: "rotate-2",
-    tape: "--c-pop-sky",
   },
   {
     title: "training",
     blurb: "Swim, bike, run. Training for a 70.3 in 2027 or 2028.",
     image: "/images/ironman_train.JPG",
-    rotClass: "-rotate-2",
-    tape: "--c-pop-coral",
   },
   {
     title: "hiking",
     blurb:
       "Most weekends I end up on a trail somewhere, usually the Sierras or the desert.",
     image: "/images/hiking.JPG",
-    rotClass: "rotate-3",
-    tape: "--c-pop-gold",
   },
   {
     title: "running",
     blurb: "Easy miles before the city wakes up. A long run fixes most bad days.",
     image: "/images/running.JPG",
-    rotClass: "-rotate-1",
-    tape: "--c-pop-violet",
   },
 ];
 
@@ -49,48 +38,42 @@ export function Interests() {
       id="interests"
       className="relative px-6 py-10 text-foreground md:px-10 md:py-12"
     >
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-3xl">
         <SectionHead
+          section="interests"
           object={SoccerBallSVG}
           title="Outside of work"
           accent="--c-pop-lime"
         />
 
-        {/* taped trail-journal polaroids */}
-        <div className="mt-12 flex flex-wrap items-start justify-center gap-x-8 gap-y-16">
-          {interests.map((i) => (
-            <figure
-              key={i.title}
-              className={`group relative w-[240px] max-w-[78vw] rounded-[3px] bg-[#fbf8f0] p-3 pb-14 shadow-[0_12px_26px_rgba(0,0,0,0.22)] ring-1 ring-black/5 transition-transform duration-200 hover:z-20 hover:-translate-y-1.5 hover:rotate-0 ${i.rotClass}`}
-            >
-              {/* washi tape */}
-              <span
-                className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-3 rounded-[2px] shadow-sm"
-                style={{ background: `rgb(var(${i.tape}) / 0.55)` }}
-              />
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-black/5">
+        {/* plain photos with the caption underneath, always visible. These
+            used to be tilted polaroids with washi tape and a hover note. */}
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-5">
+          {interests.map((i, n) => (
+            <figure key={i.title} className="min-w-0">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] bg-foreground/5">
                 <Image
                   src={i.image}
                   alt={i.title}
                   fill
-                  sizes="260px"
+                  sizes="(min-width: 768px) 240px, 45vw"
                   /* the panel is a fixed, separately scrolling container and
                      Chrome's lazy-load observer doesn't fire in it until you
-                     scroll, so the photos showed up as five blank frames */
+                     scroll, so the photos showed up as blank frames */
                   loading="eager"
                   className="object-cover"
                 />
               </div>
-              <figcaption className="absolute inset-x-0 bottom-4 text-center font-hand text-3xl leading-none text-[#33312e]">
-                {i.title}
+              <figcaption className="mt-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {String(n + 1).padStart(2, "0")}
+                  <span className="mx-1.5 opacity-40">/</span>
+                  <span className="text-foreground">{i.title}</span>
+                </p>
+                <p className="mt-1.5 text-[0.9rem] leading-relaxed text-foreground/85">
+                  {i.blurb}
+                </p>
               </figcaption>
-              {/* blurb note on hover */}
-              <div
-                className="pointer-events-none absolute -bottom-8 left-1/2 w-[94%] -translate-x-1/2 rotate-[-2deg] rounded-md border-2 bg-card px-3 py-2 text-center font-hand text-base leading-tight text-foreground opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100"
-                style={{ borderColor: `rgb(var(${i.tape}) / 0.5)` }}
-              >
-                {i.blurb}
-              </div>
             </figure>
           ))}
         </div>

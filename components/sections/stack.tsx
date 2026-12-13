@@ -57,6 +57,7 @@ export function Stack() {
       <div className="mx-auto max-w-3xl">
         <SectionHead
           object={BackpackSVG}
+          section="stack"
           title="Stack"
           accent="--c-pop-teal"
         >
@@ -67,12 +68,12 @@ export function Stack() {
           {groups.map((g) => (
             <div
               key={g.label}
-              className="border-b border-border/70 py-4 first:border-t sm:flex sm:gap-8"
+              className="grid gap-x-6 gap-y-1.5 border-b border-foreground/15 py-4 first:border-t sm:grid-cols-[8.5rem_1fr]"
             >
-              <dt className="shrink-0 font-hand text-lg leading-none text-[rgb(var(--c-pop-teal))] sm:w-40 sm:pt-1">
+              <dt className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-muted-foreground sm:pt-1.5">
                 {g.label}
               </dt>
-              <dd className="mt-1.5 text-[1.0625rem] leading-[1.7] text-foreground sm:mt-0">
+              <dd className="text-[1.0625rem] leading-[1.7] text-foreground">
                 {g.items.map((item, i) => (
                   <span key={item}>
                     {i > 0 && (

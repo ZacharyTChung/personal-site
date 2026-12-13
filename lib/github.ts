@@ -15,6 +15,10 @@ const USER = "ZacharyTChung";
 export interface Project {
   slug: string;
   title: string;
+  /** one line for the index row, e.g. "iOS app on the App Store" */
+  kind: string;
+  /** when it started, e.g. "Jun 2026" */
+  when: string;
   /** big faint monogram shown on the card cover */
   mark: string;
   description: string;
@@ -40,6 +44,9 @@ export interface Project {
 interface Override {
   repo: string;
   title: string;
+  kind: string;
+  /** started, from the repo's creation date */
+  when: string;
   mark: string;
   tags: string[];
   gradient: string;
@@ -60,6 +67,8 @@ interface Override {
 const CURATED: Override[] = [
   {
     repo: "wandr",
+    kind: "iOS app on the App Store",
+    when: "Jun 2026",
     title: "Wandr",
     mark: "WN",
     tags: ["iOS", "React Native", "Expo", "TypeScript", "Firebase", "Mapbox GL"],
@@ -77,23 +86,9 @@ const CURATED: Override[] = [
     ],
   },
   {
-    repo: "Agentic-Phone-Automation",
-    title: "Agentic iOS Accessibility",
-    mark: "iA",
-    tags: ["Swift", "SwiftUI", "Claude API", "AVFoundation", "XCTest"],
-    gradient: "linear-gradient(135deg,#20162e 0%,#4a3a6e 60%,#8a7ab8 100%)",
-    role: "Hackathon",
-    award: "Winning Team · Claude Builder Hackathon (UCLA · USC · Caltech)",
-    blurb:
-      "Voice-driven iPhone agent that reads on-screen context, runs multi-step cross-app workflows, and narrates each action in real time for blind and low-vision users.",
-    highlights: [
-      "Top 3 of 50+ teams as a team of 3 in a 6 hour build, operating a real iPhone by voice.",
-      "Claude reads the live screen, picks the next UI action, and narrates it aloud, with a human in the loop safety gate.",
-      "Cut per step API cost 90% and task time 3.4x with prompt caching, rolling summaries, and compressed screenshots.",
-    ],
-  },
-  {
     repo: "decID",
+    kind: "Age verification prototype",
+    when: "Oct 2026",
     title: "decID",
     mark: "dID",
     tags: ["TypeScript", "Next.js", "Solidity", "SD-JWT", "Playwright"],
@@ -109,6 +104,8 @@ const CURATED: Override[] = [
   },
   {
     repo: "pl-player-profiling",
+    kind: "Research paper with Christian Chung",
+    when: "Sep 2026",
     title: "Two Modes, Not Many Types",
     mark: "2M",
     tags: ["Python", "scikit-learn", "Clustering", "Statistics", "LaTeX"],
@@ -121,7 +118,27 @@ const CURATED: Override[] = [
     ],
   },
   {
+    repo: "Agentic-Phone-Automation",
+    kind: "Hackathon winner, team of 3",
+    when: "Apr 2026",
+    title: "Agentic iOS Accessibility",
+    mark: "iA",
+    tags: ["Swift", "SwiftUI", "Claude API", "AVFoundation", "XCTest"],
+    gradient: "linear-gradient(135deg,#20162e 0%,#4a3a6e 60%,#8a7ab8 100%)",
+    role: "Hackathon",
+    award: "Winning Team · Claude Builder Hackathon (UCLA · USC · Caltech)",
+    blurb:
+      "Voice-driven iPhone agent that reads on-screen context, runs multi-step cross-app workflows, and narrates each action in real time for blind and low-vision users.",
+    highlights: [
+      "Top 3 of 50+ teams as a team of 3 in a 6 hour build, operating a real iPhone by voice.",
+      "Claude reads the live screen, picks the next UI action, and narrates it aloud, with a human in the loop safety gate.",
+      "Cut per step API cost 90% and task time 3.4x with prompt caching, rolling summaries, and compressed screenshots.",
+    ],
+  },
+  {
     repo: "why-we-watch",
+    kind: "NFL attention study, in progress",
+    when: "Dec 2026",
     title: "Why We Watch",
     mark: "WW",
     tags: ["Python", "nflverse", "Wikipedia API", "YouTube API", "Modeling"],
@@ -134,6 +151,8 @@ const CURATED: Override[] = [
   },
   {
     repo: "alpha-edge",
+    kind: "Prediction market signals",
+    when: "May 2026",
     title: "Alpha Edge",
     mark: "AE",
     tags: ["Python", "Claude API", "Polymarket", "Kalshi", "Bayesian fusion"],
@@ -144,6 +163,8 @@ const CURATED: Override[] = [
   },
   {
     repo: "shadowbox",
+    kind: "Webcam boxing game in the browser",
+    when: "May 2026",
     title: "Shadowbox",
     mark: "SB",
     tags: ["TypeScript", "Three.js", "MediaPipe Pose", "WebGL", "Computer vision"],
@@ -154,6 +175,8 @@ const CURATED: Override[] = [
   },
   {
     repo: "profbench",
+    kind: "LLM benchmark for procurement",
+    when: "Apr 2026",
     title: "ProfBench",
     mark: "PB",
     tags: ["Python", "Claude API", "LLM eval", "Hugging Face", "Streamlit"],
@@ -164,6 +187,8 @@ const CURATED: Override[] = [
   },
   {
     repo: "AdaptiveIO_Journal",
+    kind: "Systems study, mmap vs io_uring",
+    when: "Apr 2026",
     title: "Adaptive I/O Study",
     mark: "IO",
     tags: ["C++", "Apache Arrow", "io_uring", "mmap", "Linux"],
@@ -227,6 +252,8 @@ export async function getProjects(): Promise<Project[]> {
       return {
         slug: o.repo,
         title: o.title,
+        kind: o.kind,
+        when: o.when,
         mark: o.mark,
         description: clean(liveDesc || o.blurb || ""),
         tags: o.tags,

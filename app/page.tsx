@@ -3,7 +3,7 @@ import { SiteExperience } from "@/components/scene/site-experience";
 import { About } from "@/components/sections/about";
 import { Experience } from "@/components/sections/experience";
 import { Stack } from "@/components/sections/stack";
-import { ProjectsCarousel } from "@/components/sections/projects-carousel";
+import { ProjectsIndex } from "@/components/sections/projects-index";
 import { WandrSection } from "@/components/sections/wandr";
 import { Awards } from "@/components/sections/awards";
 import { Interests } from "@/components/sections/interests";
@@ -22,7 +22,7 @@ export default async function Home() {
     about: <About />,
     experience: <Experience />,
     stack: <Stack />,
-    projects: <ProjectsCarousel projects={projects} />,
+    projects: <ProjectsIndex projects={projects} />,
     wandr: <WandrSection />,
     awards: <Awards />,
     interests: <Interests />,

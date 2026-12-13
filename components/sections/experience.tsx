@@ -1,5 +1,5 @@
 import { SignpostSVG } from "@/components/scene/scene-objects";
-import { SectionHead, MarginNote } from "@/components/ui/scene-accents";
+import { SectionHead, Label } from "@/components/ui/scene-accents";
 
 const roles = [
   {
@@ -58,54 +58,47 @@ const coursework = [
 type Role = (typeof roles)[number];
 
 /**
- * One stop on the trail. Entries hang off a single rule with a marker at each
- * one instead of each sitting in its own bordered card — a resume reads better
- * as a continuous page than as a grid of boxes.
+ * One entry, as a row of the index: dates in the left column, the role on the
+ * right. Same grammar as Projects and Awards, so the whole site reads as one
+ * document rather than a different widget per section.
  */
-function Stop({ role }: { role: Role }) {
+function Row({ role }: { role: Role }) {
   return (
-    <li className="relative pb-8 pl-7 last:pb-0">
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-[0.45rem] h-[9px] w-[9px] -translate-x-1/2 rounded-full border-2 border-[rgb(var(--c-warm-1))] bg-background"
-      />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h3 className="font-display text-[1.2rem] font-semibold leading-snug text-foreground">
+    <li className="grid gap-x-6 gap-y-1 border-b border-foreground/15 py-6 sm:grid-cols-[8.5rem_1fr]">
+      <p className="font-mono text-[11.5px] leading-relaxed tabular-nums text-muted-foreground sm:pt-1.5">
+        {role.date}
+      </p>
+      <div className="min-w-0">
+        <h3 className="font-display text-[1.25rem] font-semibold leading-snug text-foreground">
           {role.org}
         </h3>
-        <span className="whitespace-nowrap font-hand text-[1.05rem] leading-none text-[rgb(var(--c-warm-1))]">
-          {role.date}
-        </span>
+        <p className="mt-0.5 text-[0.95rem] text-foreground">{role.title}</p>
+        <p className="text-sm text-muted-foreground">{role.sub}</p>
+        <ul className="mt-3.5 space-y-2.5">
+          {role.points.map((point) => (
+            <li
+              key={point}
+              className="grid grid-cols-[0.9rem_1fr] text-[0.9375rem] leading-[1.65] text-foreground/90"
+            >
+              <span aria-hidden="true" className="text-muted-foreground">
+                -
+              </span>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <p className="mt-1 text-[0.95rem] font-medium text-foreground">
-        {role.title}
-      </p>
-      <p className="text-sm text-muted-foreground">{role.sub}</p>
-      <ul className="mt-3 space-y-2">
-        {role.points.map((point) => (
-          <li
-            key={point}
-            className="flex gap-2.5 text-[0.9375rem] leading-[1.65] text-foreground/95"
-          >
-            <span
-              aria-hidden="true"
-              className="mt-[0.7em] h-px w-3 shrink-0 bg-foreground/30"
-            />
-            <span className="min-w-0">{point}</span>
-          </li>
-        ))}
-      </ul>
     </li>
   );
 }
 
-function Trail({ label, items }: { label: string; items: Role[] }) {
+function Group({ label, items }: { label: string; items: Role[] }) {
   return (
-    <div className="mt-9 first:mt-8">
-      <MarginNote>{label}</MarginNote>
-      <ol className="mt-4 border-l border-dashed border-[rgb(var(--c-warm-1)/0.45)]">
+    <div className="mt-10 first:mt-8">
+      <Label>{label}</Label>
+      <ol className="mt-3 border-t border-foreground/15">
         {items.map((role) => (
-          <Stop key={role.org} role={role} />
+          <Row key={role.org} role={role} />
         ))}
       </ol>
     </div>
@@ -120,40 +113,35 @@ export function Experience() {
     >
       <div className="mx-auto max-w-3xl">
         <SectionHead
+          section="experience"
           object={SignpostSVG}
           title="Experience"
           accent="--c-pop-gold"
         />
 
-        <Trail label="work and research" items={roles} />
-        <Trail label="leadership" items={leadership} />
+        <Group label="Work and research" items={roles} />
+        <Group label="Leadership" items={leadership} />
 
-        <div className="mt-9">
-          <MarginNote>education</MarginNote>
-          <div className="mt-4 border-l border-dashed border-[rgb(var(--c-warm-1)/0.45)] pl-7">
-            <div className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute -left-7 top-[0.45rem] h-[9px] w-[9px] -translate-x-1/2 rounded-full border-2 border-[rgb(var(--c-warm-1))] bg-background"
-              />
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 className="font-display text-[1.2rem] font-semibold leading-snug text-foreground">
-                  University of Southern California
-                </h3>
-                <span className="whitespace-nowrap font-hand text-[1.05rem] leading-none text-[rgb(var(--c-warm-1))]">
-                  Expected May 2028
-                </span>
-              </div>
-              <p className="mt-1 text-[0.95rem] font-medium text-foreground">
+        <div className="mt-10">
+          <Label>Education</Label>
+          <div className="mt-3 grid gap-x-6 gap-y-1 border-y border-foreground/15 py-6 sm:grid-cols-[8.5rem_1fr]">
+            <p className="font-mono text-[11.5px] leading-relaxed text-muted-foreground sm:pt-1.5">
+              Expected May 2028
+            </p>
+            <div className="min-w-0">
+              <h3 className="font-display text-[1.25rem] font-semibold leading-snug text-foreground">
+                University of Southern California
+              </h3>
+              <p className="mt-0.5 text-[0.95rem] text-foreground">
                 B.S. Computer Science and Business Administration
               </p>
               <p className="text-sm text-muted-foreground">
                 Viterbi and Marshall · Los Angeles, CA
               </p>
-              <p className="mt-4 font-hand text-base leading-none text-muted-foreground">
-                coursework
+              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                Coursework
               </p>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-foreground/95">
+              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-foreground/90">
                 {coursework.join(" · ")}
               </p>
             </div>

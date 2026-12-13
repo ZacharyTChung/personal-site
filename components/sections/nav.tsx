@@ -68,7 +68,7 @@ export function Nav({ onSelect }: { onSelect?: (k: SectionKey) => void }) {
         className="fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 pr-5 md:block lg:pr-7"
       >
         <ul className="flex flex-col items-end gap-[3px]">
-          {NAV_ORDER.map((key) => (
+          {NAV_ORDER.map((key, i) => (
             <li key={key} className="w-full">
               <button
                 type="button"
@@ -80,8 +80,10 @@ export function Nav({ onSelect }: { onSelect?: (k: SectionKey) => void }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-px w-4 bg-foreground/45 transition-all duration-200 group-hover:w-7 group-hover:bg-[rgb(var(--c-warm-1))]"
-                />
+                  className="w-5 font-mono text-[10.5px] tabular-nums leading-none text-foreground/55 transition-colors group-hover:text-[rgb(var(--c-warm-1))]"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
               </button>
             </li>
           ))}
@@ -107,7 +109,7 @@ export function SectionIndexList({
       className="border-t border-border bg-background px-5 py-5 md:hidden"
     >
       <ul className="grid grid-cols-2 gap-x-4">
-        {NAV_ORDER.map((key) => (
+        {NAV_ORDER.map((key, i) => (
           <li key={key}>
             <button
               type="button"
@@ -116,8 +118,10 @@ export function SectionIndexList({
             >
               <span
                 aria-hidden="true"
-                className="h-px w-3 shrink-0 bg-[rgb(var(--c-warm-1))]"
-              />
+                className="w-5 shrink-0 font-mono text-[11px] tabular-nums text-[rgb(var(--c-warm-1))]"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <span className="text-sm text-foreground/95">
                 {SECTION_LABELS[key]}
               </span>

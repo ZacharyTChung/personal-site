@@ -31,28 +31,29 @@ export function Awards() {
       <div className="mx-auto max-w-3xl">
         <SectionHead
           object={FlagSVG}
+          section="awards"
           title="Awards"
           accent="--c-pop-gold"
         />
 
-        <ol className="mt-8">
+        <ol className="mt-8 border-t border-foreground/15">
           {awards.map((a) => (
             <li
               key={a.title}
-              className="border-b border-border/70 py-5 first:border-t"
+              className="grid gap-x-6 gap-y-1 border-b border-foreground/15 py-5 sm:grid-cols-[8.5rem_1fr]"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p className="font-mono text-[11.5px] leading-relaxed text-muted-foreground sm:pt-1">
+                {a.date}
+              </p>
+              <div className="min-w-0">
                 <h3 className="font-display text-[1.2rem] font-semibold leading-snug text-foreground">
                   {a.title}
                 </h3>
-                <span className="whitespace-nowrap font-hand text-[1.05rem] leading-none text-[rgb(var(--c-warm-1))]">
-                  {a.date}
-                </span>
+                <p className="mt-0.5 text-sm text-muted-foreground">{a.org}</p>
+                <p className="mt-2.5 max-w-2xl text-[0.9375rem] leading-[1.65] text-foreground/90">
+                  {a.note}
+                </p>
               </div>
-              <p className="mt-0.5 text-sm text-muted-foreground">{a.org}</p>
-              <p className="mt-2.5 max-w-2xl text-[0.9375rem] leading-[1.65] text-foreground/95">
-                {a.note}
-              </p>
             </li>
           ))}
         </ol>

@@ -46,13 +46,14 @@ export function WandrSection() {
       <div className="mx-auto max-w-3xl">
         <SectionHead
           object={WandrPhoneSVG}
+          section="wandr"
           title="wandr"
           note="my iOS app"
           accent="--c-pop-teal"
         />
 
         {/* the app, its icon, and where to get it */}
-        <div className="mt-8 flex flex-col gap-5 border-y border-border/70 py-6 sm:flex-row sm:items-center sm:gap-7">
+        <div className="mt-8 flex flex-col gap-5 border-y border-foreground/15 py-6 sm:flex-row sm:items-center sm:gap-7">
           <Image
             src="/images/wandr-icon.png"
             alt="wandr app icon"
@@ -67,8 +68,8 @@ export function WandrSection() {
             <p className="text-muted-foreground">
               Travel Journal &amp; Map. Map the trips you&apos;ve taken.
             </p>
-            <p className="mt-1.5 font-hand text-base leading-none text-muted-foreground">
-              free on the App Store, iOS
+            <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              Free on the App Store, iOS
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <a
@@ -103,31 +104,31 @@ export function WandrSection() {
           {features.map((f) => (
             <div
               key={f.title}
-              className="border-b border-border/70 py-4 first:border-t sm:flex sm:gap-8"
+              className="grid gap-x-6 gap-y-1 border-b border-foreground/15 py-4 first:border-t sm:grid-cols-[13rem_1fr]"
             >
-              <dt className="shrink-0 font-display text-[1.05rem] font-semibold leading-snug text-foreground sm:w-56 sm:pt-0.5">
+              <dt className="font-display text-[1.05rem] font-semibold leading-snug text-foreground">
                 {f.title}
               </dt>
-              <dd className="mt-1 text-[0.9375rem] leading-[1.7] text-foreground/95 sm:mt-0">
+              <dd className="text-[0.9375rem] leading-[1.7] text-foreground/90">
                 {f.text}
               </dd>
             </div>
           ))}
         </dl>
 
-        <p className="mt-6 max-w-2xl font-hand text-lg leading-snug text-muted-foreground">
+        <p className="mt-6 max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground">
           Free to use, with an optional wandr+ membership. No ads. Your map is
           yours: make your account private, or hide your places or photos,
           whenever you like.
         </p>
 
-        <div className="mt-8 border-t border-border/70 pt-6">
+        <div className="mt-8 border-t border-foreground/15 pt-6">
           <p className="text-sm text-muted-foreground">
             I designed and built wandr solo: the Firestore schema, auth, the
             Mapbox GL globe, and the release pipeline.
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {stack.join(" · ")}
+          <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+            {stack.join("  /  ")}
           </p>
         </div>
       </div>

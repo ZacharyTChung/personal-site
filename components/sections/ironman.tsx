@@ -16,8 +16,8 @@ export function IronmanSection() {
       <div className="mx-auto max-w-3xl">
         <SectionHead
           object={BikeSVG}
+          section="ironman"
           title="Ironman 70.3"
-          note="racing in 2027 or 2028"
           accent="--c-pop-sky"
         >
           <p>
@@ -26,13 +26,13 @@ export function IronmanSection() {
           </p>
         </SectionHead>
 
-        <div className="mt-8 grid grid-cols-3 border-y border-border/70">
+        <div className="mt-8 grid grid-cols-3 border-y border-foreground/15">
           {legs.map(([leg, dist, unit], i) => (
             <div
               key={leg}
-              className={`px-2 py-5 text-center ${i > 0 ? "border-l border-border/70" : ""}`}
+              className={`px-2 py-5 text-center ${i > 0 ? "border-l border-foreground/15" : ""}`}
             >
-              <p className="font-hand text-lg leading-none text-[rgb(var(--c-warm-1))]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
                 {leg}
               </p>
               <p className="mt-2 font-display text-3xl font-bold tabular-nums text-foreground md:text-4xl">
@@ -42,7 +42,7 @@ export function IronmanSection() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-right font-hand text-base text-muted-foreground">
+        <p className="mt-3 text-right font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
           70.3 miles total
         </p>
       </div>

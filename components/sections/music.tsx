@@ -11,6 +11,7 @@ export function Music() {
       <div className="mx-auto max-w-2xl">
         <SectionHead
           object={CampfireSVG}
+          section="music"
           title="Campfire pomodoro"
           accent="--c-pop-pink"
         >
