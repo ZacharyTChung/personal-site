@@ -93,6 +93,46 @@ const CURATED: Override[] = [
     ],
   },
   {
+    repo: "decID",
+    title: "decID",
+    mark: "dID",
+    tags: ["TypeScript", "Next.js", "Solidity", "SD-JWT", "Playwright"],
+    gradient: "linear-gradient(135deg,#141a2a 0%,#2f3f6e 60%,#6a7fc4 100%)",
+    role: "Built it",
+    blurb:
+      "Prove you're 21 and nothing else. Reusable age verification: verify once into a phone wallet, then answer 21+ with one tap online or at a venue door.",
+    highlights: [
+      "Businesses get a yes or no plus a signed, hash-chained compliance receipt, and never hold a name, birth date, or ID photo.",
+      "A Pass can come from the driver's licence in a phone wallet over the Digital Credentials API (ISO 18013-7), asking only for over 18 and over 21.",
+      "W3C Verifiable Credentials as SD-JWT, an on-chain revocation registry in Solidity, and end-to-end Playwright tests with accessibility audits.",
+    ],
+  },
+  {
+    repo: "pl-player-profiling",
+    title: "Two Modes, Not Many Types",
+    mark: "2M",
+    tags: ["Python", "scikit-learn", "Clustering", "Statistics", "LaTeX"],
+    gradient: "linear-gradient(135deg,#132418 0%,#2f6a3e 60%,#6aaa6a 100%)",
+    role: "Co-author",
+    highlights: [
+      "Tests whether football player roles exist as clusters at all, on 13,822 player-seasons across the big five European leagues.",
+      "Calibrates cluster quality against three clusterless nulls. Two modes are real (z = 8.0 to 13.9 against the hardest null) and finer taxonomies are not.",
+      "Rebuilt the sample after FBref withdrew its Opta stats in Jan 2026, with SHA-256 checked archives and tests that fail on empty features.",
+    ],
+  },
+  {
+    repo: "why-we-watch",
+    title: "Why We Watch",
+    mark: "WW",
+    tags: ["Python", "nflverse", "Wikipedia API", "YouTube API", "Modeling"],
+    gradient: "linear-gradient(135deg,#2a1a12 0%,#6e3a24 60%,#b8703f 100%)",
+    role: "In progress",
+    highlights: [
+      "How much do team brand, late-game drama, playoff stakes, and time slot each drive attention to an NFL game, 2021 through 2026?",
+      "Measures attention with Wikipedia pageviews and official YouTube highlight stats, joined to nflverse win probabilities.",
+    ],
+  },
+  {
     repo: "alpha-edge",
     title: "Alpha Edge",
     mark: "AE",
