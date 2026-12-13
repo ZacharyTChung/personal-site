@@ -11,7 +11,7 @@ const facts: [string, string][] = [
   ["Studying", "CS and Business Administration at USC, through May 2028"],
   ["Researching", "Storage systems in the Networked Systems Lab"],
   ["Looking for", "Software engineering and technical product roles"],
-  ["Training for", "Ironman 70.3 La Quinta, December"],
+  ["Training for", "A half Ironman, racing in 2027 or 2028"],
 ];
 
 export function About() {
@@ -39,7 +39,7 @@ export function About() {
             harness for a columnar storage format in the lab.
           </p>
           <p>
-            Outside of work I&apos;m training for my first half Ironman and
+            Outside of work I&apos;m training for a half Ironman and
             planning my next trip.
           </p>
         </div>

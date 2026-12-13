@@ -1,6 +1,11 @@
-import { RaceCountdown } from "@/components/ui/race-countdown";
 import { BikeSVG } from "@/components/scene/scene-objects";
 import { SectionHead } from "@/components/ui/scene-accents";
+
+const legs: [string, string, string][] = [
+  ["swim", "1.2", "miles"],
+  ["bike", "56", "miles"],
+  ["run", "13.1", "miles"],
+];
 
 export function IronmanSection() {
   return (
@@ -12,22 +17,34 @@ export function IronmanSection() {
         <SectionHead
           object={BikeSVG}
           title="Ironman 70.3"
-          note="december, la quinta"
+          note="racing in 2027 or 2028"
           accent="--c-pop-sky"
         >
           <p>
-            I&apos;m training for my first half Ironman: a 1.2 mile swim, a 56
-            mile bike, and a 13.1 mile run.
+            I&apos;m training for a half Ironman. I&apos;m aiming to race in
+            2027 or 2028 and haven&apos;t picked the race yet.
           </p>
         </SectionHead>
 
-        <div className="mt-8">
-          <RaceCountdown
-            raceDate="2026-12-06T07:00:00-08:00"
-            trainingStart="2025-12-06T00:00:00-08:00"
-            raceLabel="Ironman 70.3 La Quinta"
-          />
+        <div className="mt-8 grid grid-cols-3 border-y border-border/70">
+          {legs.map(([leg, dist, unit], i) => (
+            <div
+              key={leg}
+              className={`px-2 py-5 text-center ${i > 0 ? "border-l border-border/70" : ""}`}
+            >
+              <p className="font-hand text-lg leading-none text-[rgb(var(--c-warm-1))]">
+                {leg}
+              </p>
+              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-foreground md:text-4xl">
+                {dist}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{unit}</p>
+            </div>
+          ))}
         </div>
+        <p className="mt-3 text-right font-hand text-base text-muted-foreground">
+          70.3 miles total
+        </p>
       </div>
     </section>
   );
