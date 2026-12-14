@@ -60,10 +60,10 @@ function useMaterialMaps(name: string, repeat: number) {
 type Waypoint = { pos: [number, number, number]; look: [number, number, number] };
 const WAYPOINTS: Waypoint[] = [
   { pos: [0, 13.5, 33], look: [-1, 2.2, -2] }, // 0 establishing aerial
-  { pos: [-12.5, 3.3, 11.4], look: [-9.2, 1.1, 4.4] }, // 1 the tent, pitched back
-  { pos: [-5.6, 3.2, 14.2], look: [-5.4, 1.1, 6.2] }, // 2 pack and bike
-  { pos: [-1.4, 2.2, 8.4], look: [-1.2, 0.9, 3.3] }, // 3 the fire
-  { pos: [4.2, 2.8, 10.2], look: [3.4, 1.0, 3.8] }, // 4 lantern, signpost, ball
+  { pos: [-14.2, 3.3, 11], look: [-11.2, 1.1, 3.6] }, // 1 the tent, pitched back
+  { pos: [-4.6, 3.4, 18], look: [-4.3, 1.1, 10] }, // 2 pack and bike, front row
+  { pos: [-0.6, 3.2, 7.6], look: [-0.2, 0.9, 3.2] }, // 3 the fire
+  { pos: [6.2, 3.2, 15.5], look: [6.6, 1.0, 6.4] }, // 4 lantern, signpost, ball, flag
   { pos: [9.5, 4.2, 13], look: [3, 7, -22] }, // 5 gaze up the mountains
   { pos: [0, 14, 36], look: [0, 2, -8] }, // 6 pull back, wide
 ];
@@ -1433,7 +1433,7 @@ function GroundDetail({ night }: { night: boolean }) {
       const x = (Math.random() - 0.5) * 64;
       const z = -22 + Math.random() * 44;
       if (x > -17 && x < 17 && z > -18 && z < 4) continue; // off the lake
-      if (z > 1.4 && z < 7.8 && Math.abs(x) < 14) continue; // off the camp
+      if (z > 1.4 && z < 12.6 && Math.abs(x) < 14) continue; // off the camp
       centers.push([x, z, Math.floor(Math.random() * 4)]);
     }
     centers.forEach(([cx, cz, patchColor]) => {
@@ -1444,7 +1444,7 @@ function GroundDetail({ night }: { night: boolean }) {
         const x = cx + Math.cos(a) * r;
         const z = cz + Math.sin(a) * r * 0.75;
         if (x > -14 && x < 14 && z > -16 && z < 2) continue;
-        if (z > 1.6 && z < 7.4 && Math.abs(x) < 13) continue;
+        if (z > 1.6 && z < 12.2 && Math.abs(x) < 13) continue;
         out.push({
           p: [x, 0, z],
           c: Math.random() < 0.75 ? patchColor : Math.floor(Math.random() * 4),
@@ -1817,39 +1817,40 @@ function Scene({
           actually ends up: the fire is the hub, the tent is pitched back near
           the treeline with the pack dropped at its door, the bike is leaned up
           short of it, and the things nobody put away (a ball, a flag, a phone)
-          are wherever they were left. The old layout sat them on an evenly
-          spaced symmetric arc, which read as generated rather than lived in. */}
+          are wherever they were left. They sit in two loose, staggered rows
+          with real gaps between them, so each one is easy to hit. Bunched up
+          along the shore they overlapped and were easy to misclick. */}
 
       {/* — camp core, gathered around the fire — */}
-      <Hotspot3D section="contact" label="Contact" onSelect={onSelect} position={[-1.2, 0, 3.4]} scale={1.25} hit={[2.2, 1.8, 2.2]}>
+      <Hotspot3D section="contact" label="Contact" onSelect={onSelect} position={[0, 0, 3.4]} scale={1.25} hit={[2.6, 2, 2.4]}>
         <Campfire night={night} />
       </Hotspot3D>
-      <Hotspot3D section="music" label="Focus" onSelect={onSelect} position={[0.9, 0, 2.1]} rotation={-0.3} scale={1.3} hit={[1.5, 2, 1.5]}>
+      <Hotspot3D section="music" label="Focus" onSelect={onSelect} position={[5.5, 0, 3]} rotation={-0.3} scale={1.35} hit={[2, 2.4, 2]}>
         <Lantern night={night} />
       </Hotspot3D>
-      <Hotspot3D section="projects" label="Projects" onSelect={onSelect} position={[-3.6, 0, 2.4]} rotation={0.62} scale={1.2} hit={[2.8, 1.9, 1.8]}>
+      <Hotspot3D section="projects" label="Projects" onSelect={onSelect} position={[-5.9, 0, 3]} rotation={0.4} scale={1.25} hit={[3, 2.2, 2.2]}>
         <LaptopLog />
       </Hotspot3D>
 
       {/* — the tent, set back near tree cover, with its gear at the door — */}
-      <Hotspot3D section="about" label="About" onSelect={onSelect} position={[-9.4, 0, 4.3]} rotation={0.72} scale={1.2} hit={[3, 2.4, 2.6]}>
+      <Hotspot3D section="about" label="About" onSelect={onSelect} position={[-11.4, 0, 3.6]} rotation={0.72} scale={1.2} hit={[3, 2.6, 2.8]}>
         <Tent />
       </Hotspot3D>
-      <Hotspot3D section="stack" label="Stack" onSelect={onSelect} position={[-6.9, 0, 5.9]} rotation={0.34} scale={1.25} hit={[1.8, 2.2, 1.4]}>
+      <Hotspot3D section="stack" label="Stack" onSelect={onSelect} position={[-6.3, 0, 9.8]} rotation={0.34} scale={1.25} hit={[2.2, 2.6, 2]}>
         <Backpack />
       </Hotspot3D>
-      <Hotspot3D section="ironman" label="Goals" onSelect={onSelect} position={[-4.3, 0, 6.9]} rotation={0.16} scale={1.3} hit={[2.8, 2, 1.4]}>
+      <Hotspot3D section="ironman" label="Goals" onSelect={onSelect} position={[-2.4, 0, 10.2]} rotation={0.16} scale={1.3} hit={[3, 2.2, 2]}>
         <Bike />
       </Hotspot3D>
 
       {/* — out past the fire, where the trail leaves the clearing — */}
-      <Hotspot3D section="experience" label="Experience" onSelect={onSelect} position={[2.7, 0, 5.3]} rotation={-0.22} scale={1.2} tagHeight={2.9} hit={[1.6, 2.9, 1]}>
+      <Hotspot3D section="experience" label="Experience" onSelect={onSelect} position={[2.1, 0, 10]} rotation={-0.22} scale={1.2} tagHeight={2.9} hit={[2.2, 3, 1.8]}>
         <Signpost />
       </Hotspot3D>
-      <Hotspot3D section="interests" label="Interests" onSelect={onSelect} position={[5.9, 0, 2.1]} scale={1.4} hit={[1.6, 1.6, 1.6]}>
+      <Hotspot3D section="interests" label="Interests" onSelect={onSelect} position={[10.8, 0, 3.6]} scale={1.45} hit={[2.2, 2.2, 2.2]}>
         <SoccerBall />
       </Hotspot3D>
-      <Hotspot3D section="awards" label="Awards" onSelect={onSelect} position={[9.2, 0, 6.3]} rotation={-0.34} scale={1.15} tagHeight={3.1} hit={[1.8, 3.2, 1.4]}>
+      <Hotspot3D section="awards" label="Awards" onSelect={onSelect} position={[6.5, 0, 9.6]} rotation={-0.34} scale={1.15} tagHeight={3.1} hit={[2.2, 3.3, 1.8]}>
         <Flag />
       </Hotspot3D>
 
